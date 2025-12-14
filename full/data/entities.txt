@@ -1,0 +1,61 @@
+# ============================================================================
+# Entity-Definitionen für das Retro RPG Framework
+# ============================================================================
+#
+# FORMAT (einfach): TYPE X Y SPRITE
+# FORMAT (erweitert für NPCs mit Dialog):
+#   NPC X Y SPRITE "Dialog-Text" [requires:item] [gives:item] [next:npc]
+#
+# TYPE kann sein:
+#   NPC   - Nicht-Spieler-Charaktere (friedlich, mit Dialog)
+#   ENEMY - Gegner (gefährlich ohne Schwert!)
+#   ITEM  - Einsammelbare Gegenstände
+#
+# ============================================================================
+# DIE QUEST: Das Geheimnis des alten Waldes
+# ============================================================================
+#
+# Der Spieler muss mit 4 NPCs sprechen um die Geschichte zu erfahren.
+# Manche NPCs verlangen Items bevor sie weiterreden.
+#
+# Reihenfolge:
+# 1. Alter Mann (Start) -> erzählt von einer alten Legende
+# 2. Händlerin -> gibt einen Schlüssel, will dass man zum Gelehrten geht
+# 3. Gelehrter -> braucht den Schlüssel, gibt ein Amulett
+# 4. Weise Frau -> braucht das Amulett, erzählt das Ende der Geschichte
+#
+# ============================================================================
+
+# --- NPC 1: Der alte Mann (npc1) ---
+# Startpunkt der Quest, nahe dem Start (Mitte)
+NPC 27 28 npc1
+
+# --- NPC 2: Die Händlerin (npc2) ---
+# Gibt den Schlüssel (Nordwest)
+NPC 6 5 npc2
+
+# --- NPC 3: Der Gelehrte (npc3) ---
+# Braucht den Schlüssel, gibt das Amulett (Nordost)
+NPC 65 5 npc3
+
+# --- NPC 4: Die weise Frau (npc4) ---
+# Braucht das Amulett, erzählt das Ende (Südost)
+NPC 51 40 npc4
+
+# --- WICHTIG: Das Schwert! ---
+# Ohne Schwert kann der Spieler keine Gegner besiegen.
+# Liegt auf der Truhe bei (27, 24)
+ITEM 27 24 sword
+
+# --- Quest-Items (werden von NPCs gegeben, nicht auf der Map) ---
+# Diese werden in dialog.c durch die NPCs vergeben
+
+# --- Gegner ---
+# Verteilt über die Map
+ENEMY 7 40 slime
+ENEMY 42 6 slime
+ENEMY 50 41 slime
+ENEMY 26 26 slime
+
+
+# ============================================================================

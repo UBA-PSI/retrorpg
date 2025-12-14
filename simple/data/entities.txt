@@ -1,0 +1,28 @@
+# ============================================================================
+# Entity-Definitionen fuer die Simple Version
+# ============================================================================
+#
+# FORMAT: TYPE X Y SPRITE
+#
+# TYPE kann sein:
+#   NPC   - Nicht-Spieler-Charaktere (friedlich)
+#   ENEMY - Gegner (gefaehrlich ohne Schwert!)
+#   ITEM  - Einsammelbare Gegenstaende
+#
+# ============================================================================
+
+# --- NPCs ---
+NPC 27 28 npc1
+NPC 6 5 npc2
+NPC 43 5 npc3
+NPC 51 40 npc4
+
+# --- Das Schwert! ---
+# Ohne Schwert kann der Spieler keine Gegner besiegen.
+ITEM 27 24 sword
+
+# --- Gegner ---
+ENEMY 7 40 slime
+ENEMY 42 6 slime
+ENEMY 50 41 slime
+ENEMY 26 26 slime

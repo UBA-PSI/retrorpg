@@ -1,0 +1,38 @@
+# ============================================================================
+# Entity-Definitionen für das Retro RPG Framework (Fancy Map 60x60)
+# ============================================================================
+#
+# Map: 60x60, Startpunkt: (30,30)
+# WICHTIG: Row y=29 ist fast komplett offen (ein "Highway" durch die Map)
+# Alle NPCs sind entlang dieser Linie platziert, leicht auffindbar!
+#
+# ============================================================================
+
+# --- NPC 1: Der alte Mann (npc1) ---
+# Direkt beim Start sichtbar (Start ist 30,30)
+NPC 32 30 npc1
+
+# --- NPC 2: Die Händlerin (npc2) ---
+# Westlich auf der offenen y=29 Linie
+NPC 10 29 npc2
+
+# --- NPC 3: Der Gelehrte (npc3) ---
+# Östlich auf der offenen y=29 Linie
+NPC 45 29 npc3
+
+# --- NPC 4: Die weise Frau (npc4) ---
+# Nordwestlich, auf offenem Feld
+NPC 3 10 npc4
+
+# --- WICHTIG: Das Schwert! ---
+# Direkt links vom Start sichtbar
+ITEM 28 30 sword
+
+# --- Gegner ---
+# Verteilt entlang der offenen Bereiche
+ENEMY 5 29 slime
+ENEMY 50 29 slime
+ENEMY 40 35 slime
+ENEMY 38 40 slime
+
+# ============================================================================

@@ -1,0 +1,122 @@
+/**
+ * @file entity.c
+ * @brief Entity-Erstellung und -Verwaltung
+ *
+ * Diese Datei implementiert die Entity-Funktionen.
+ *
+ * Konzepte:
+ * - Heap-Allokation mit malloc()
+ * - Warum Entity* statt Entity zurueckgeben
+ * - strncpy() fuer sichere String-Kopie
+ */
+
+#include <stdlib.h>
+#include <string.h>
+#include "entity.h"
+
+/**
+ * Erstellt eine neue Entity auf dem Heap.
+ *
+ * WARUM HEAP-ALLOKATION?
+ * ----------------------
+ * Wenn wir die Entity auf dem Stack erstellen würden:
+ *
+ *   Entity e;
+ *   e.x = x;
+ *   return e;  // Kopie wird zurückgegeben!
+ *
+ * Das funktioniert, aber:
+ * - Bei jeder Rückgabe wird die ganze Struktur kopiert
+ * - Wir können die Entity nicht in einer Liste speichern,
+ *   die nur Pointer enthält
+ *
+ * Mit Heap-Allokation:
+ * - Entity existiert bis wir free() aufrufen
+ * - Wir können den Pointer in Listen speichern
+ * - Kein Kopieren der ganzen Struktur
+ *
+ * @param x X-Position
+ * @param y Y-Position
+ * @param type Typ der Entity (NPC, ENEMY, ITEM)
+ * @param sprite Name des Sprites (max 31 Zeichen)
+ * @return Pointer auf neue Entity, oder NULL bei Fehler
+ */
+Entity* create_entity(int x, int y, EntityType type, const char *sprite)
+{
+    /*
+     * Speicher auf dem Heap allokieren
+     *
+     * malloc() gibt einen void* zurück, den wir nicht casten müssen
+     * (in C, im Gegensatz zu C++)
+     *
+     * sizeof(Entity) gibt die Größe der Struktur in Bytes
+     */
+    Entity *e = malloc(sizeof(Entity));
+
+    /* Allokation fehlgeschlagen? (sehr selten, aber möglich) */
+    if (e == NULL)
+    {
+        return NULL;
+    }
+
+    /* Felder initialisieren */
+    e->x = x;
+    e->y = y;
+    e->type = type;
+
+    /*
+     * String sicher kopieren mit strncpy()
+     *
+     * WARUM NICHT strcpy()?
+     * - strcpy() kopiert bis zur '\0', ohne Längenbegrenzung
+     * - Wenn sprite länger als 31 Zeichen ist -> Buffer Overflow!
+     *
+     * strncpy() kopiert maximal n-1 Zeichen
+     * Wir müssen '\0' manuell setzen, falls der String zu lang war
+     */
+    strncpy(e->sprite, sprite, 31);
+    e->sprite[31] = '\0';  /* Sicherstellen dass String terminiert ist */
+
+    /* Name erstmal gleich Sprite (wird später überschrieben) */
+    strncpy(e->name, sprite, 31);
+    e->name[31] = '\0';
+
+    /* Animations-/Bewegungs-Timer initialisieren */
+    e->frame = 0;
+    e->move_timer = 0;
+
+    /* Dialog-System Felder initialisieren */
+    e->dialog[0] = '\0';
+    e->requires_item[0] = '\0';
+    e->gives_item[0] = '\0';
+    e->next_npc[0] = '\0';
+    e->has_talked = false;
+
+    return e;
+}
+
+/**
+ * Gibt den Speicher einer Entity frei.
+ *
+ * WARUM void* STATT Entity*?
+ * --------------------------
+ * Die generische Liste (list.h) speichert void* Pointer.
+ * Wenn wir Entities aus der Liste freigeben, haben wir void* -
+ * daher ist es praktisch, dass free_entity() direkt void* nimmt.
+ *
+ * @param entity Pointer auf die Entity (als void*)
+ */
+void free_entity(void *entity)
+{
+    /*
+     * Einfach free() aufrufen.
+     *
+     * Der Cast zu Entity* ist hier nicht nötig, da free()
+     * sowieso void* nimmt. Aber man könnte ihn für Klarheit hinzufügen:
+     *
+     *   free((Entity *)entity);
+     *
+     * NULL-Check ist optional, da free(NULL) in C erlaubt ist.
+     */
+    free(entity);
+}

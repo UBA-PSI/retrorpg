@@ -1,0 +1,15 @@
+# Kompilierte Binaries
+game_*
+!game_*.c
+!game_*.h
+
+# Object-Dateien
+*.o
+*.dSYM/
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store

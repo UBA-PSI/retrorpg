@@ -1,0 +1,167 @@
+/**
+ * @file entity_loader.c
+ * @brief Laedt Entities aus einer Datei
+ *
+ * Diese Datei zeigt, wie die generische Liste praktisch verwendet wird.
+ * Die Entities werden aus einer einfachen Textdatei geladen,
+ * aehnlich wie die Map.
+ */
+
+#include <stdio.h>
+#include <string.h>
+#include <stdbool.h>
+#include "entity.h"
+#include "list.h"
+
+/**
+ * Konvertiert einen String in einen EntityType.
+ *
+ * Die Datei enthält lesbare Namen wie "NPC", "ENEMY", "ITEM".
+ * Diese Funktion wandelt sie in den entsprechenden Enum-Wert um.
+ *
+ * @param str Der String aus der Datei
+ * @return Der entsprechende EntityType
+ */
+static EntityType parse_type(const char *str)
+{
+    if (strcmp(str, "NPC") == 0)
+    {
+        return ENTITY_NPC;
+    }
+    if (strcmp(str, "ENEMY") == 0)
+    {
+        return ENTITY_ENEMY;
+    }
+    if (strcmp(str, "ITEM") == 0)
+    {
+        return ENTITY_ITEM;
+    }
+
+    /* Fallback: Unbekannter Typ wird zu NPC */
+    return ENTITY_NPC;
+}
+
+/**
+ * Lädt Entities aus einer Textdatei.
+ *
+ * DATEIFORMAT:
+ * ------------
+ * # Kommentarzeile (wird ignoriert)
+ * TYPE X Y SPRITE
+ *
+ * Beispiel:
+ *   # NPCs
+ *   NPC 10 5 villager
+ *
+ *   # Gegner
+ *   ENEMY 15 8 slime
+ *
+ *   # Items
+ *   ITEM 12 7 sword
+ *   ITEM 25 10 chest
+ *
+ * ABLAUF:
+ * 1. Datei öffnen
+ * 2. Zeile für Zeile lesen
+ * 3. Kommentare und Leerzeilen überspringen
+ * 4. Zeile parsen (TYPE X Y SPRITE)
+ * 5. Entity erstellen und zur Liste hinzufügen
+ *
+ * Hier sieht man die Verwendung von create_entity() und add_to_list().
+ *
+ * @param entities Pointer auf den Listenhead-Pointer
+ * @param filename Pfad zur Entity-Datei
+ * @return true bei Erfolg, false bei Fehler
+ */
+bool load_entities(Node **entities, const char *filename)
+{
+    /* Datei öffnen */
+    FILE *file = fopen(filename, "r");
+
+    if (file == NULL)
+    {
+        /* Datei nicht gefunden - kein Fehler, einfach keine Entities */
+        printf("Hinweis: Entity-Datei nicht gefunden: %s\n", filename);
+        return false;
+    }
+
+    /* Zähler für geladene Entities (für Debug-Ausgabe) */
+    int count = 0;
+
+    /* Puffer für eine Zeile */
+    char line[256];
+
+    /* Zeile für Zeile lesen */
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        /* Kommentarzeilen überspringen (beginnen mit #) */
+        if (line[0] == '#')
+        {
+            continue;
+        }
+
+        /* Leerzeilen überspringen */
+        if (line[0] == '\n' || line[0] == '\r')
+        {
+            continue;
+        }
+
+        /* Variablen für geparste Werte */
+        char type_str[32];
+        int x, y;
+        char sprite[32];
+
+        /*
+         * Zeile parsen mit sscanf()
+         *
+         * sscanf() liest formatierte Daten aus einem String.
+         * Das Format "%31s %d %d %31s" bedeutet:
+         * - %31s: String mit max 31 Zeichen (für type_str)
+         * - %d: Integer (für x)
+         * - %d: Integer (für y)
+         * - %31s: String mit max 31 Zeichen (für sprite)
+         *
+         * Die Rückgabe ist die Anzahl erfolgreich geparster Felder.
+         */
+        int parsed = sscanf(line, "%31s %d %d %31s", type_str, &x, &y, sprite);
+
+        /* Alle 4 Felder erfolgreich geparst? */
+        if (parsed == 4)
+        {
+            /* String in EntityType umwandeln */
+            EntityType type = parse_type(type_str);
+
+            /*
+             * Entity erstellen (auf dem Heap!)
+             *
+             * WICHTIG: create_entity() gibt einen POINTER zurück.
+             * Dieser Pointer zeigt auf Speicher, der mit malloc()
+             * allokiert wurde und bis zum free() existiert.
+             */
+            Entity *e = create_entity(x, y, type, sprite);
+
+            if (e != NULL)
+            {
+                /*
+                 * Entity zur Liste hinzufügen
+                 *
+                 * add_to_list() nimmt:
+                 * - &entities: Adresse des Listenhead-Pointers
+                 * - e: Pointer auf die Daten (unsere Entity)
+                 *
+                 * Nach dem Aufruf ist e in der Liste gespeichert.
+                 */
+                add_to_list(entities, e);
+                count++;
+            }
+        }
+        /* Zeilen mit weniger als 4 Feldern werden ignoriert */
+    }
+
+    /* Datei schließen */
+    fclose(file);
+
+    printf("Entities geladen: %d\n", count);
+
+    return true;
+}
