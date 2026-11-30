@@ -11,9 +11,35 @@ Die maschinenlesbaren Angaben (Titel, Kartengröße, editierbare Dateien) stehen
 | `k1-schnell` | defs `-DMOVE_DELAY=3` | Kapitel 1: eine Zahl ändert das Tempo | Figur läuft mehr als doppelt so schnell (20 Schritte/s) |
 | `k1-stumm` | patch | Kapitel 1: ohne `audio_update()` | Musik ist **völlig stumm**, Soundeffekte (Schritte, Hiebe) bleiben hörbar |
 | `k2-wasser` | patch + defs | Kapitel 2: ein `case` in `map_is_solid` | Auf der Textkarte lässt sich durch Wasser laufen |
-| `k4-geist` | patch | Kapitel 4: Node bleibt in der Liste | `delete_from_list` und `free_entity` sind auskommentiert; besiegte Gegner bleiben als graue Geister, ihr Node bleibt in der L-Ansicht |
+| `k4-geist` | patch | Kapitel 4: Node bleibt in der Liste | `delete_from_list` und `free_entity` sind auskommentiert; besiegte Gegner bleiben als graue Geister, ihr Node bleibt in der L-Ansicht (Patch ca. 75 Zeilen, siehe unten) |
 
 Bearbeitbar im Browser (`varianten.json`, Feld `dateien`):
 
 - emap-Varianten: `full-fancy/data/entities.txt` (die `.emap`-Karte ist nicht von Hand editierbar)
 - Textkarten-Varianten: `assets/maps/walk_karte.txt` und `full-fancy/data/entities_ascii.txt`
+
+## k4-geist: was die Seite zeigen soll
+
+`k4-geist.patch` baut die Variante und ist mit ca. 75 Zeilen Diff für Studierende zu lang. Er enthält neben den
+auskommentierten Zeilen auch Schutzcode, damit der Geist stabil bleibt (`hp > 0`-Prüfungen in `update_enemies`,
+`check_player_collision` und `player_attack`, dazu ein grauer Farbton in `draw_entity`). Der Schutzcode ist nicht das Lernziel.
+
+- **Im Kapitel zeigen:** `k4-geist-kern.patch` (`wt-diff variante="k4-geist-kern"`). Das sind nur die zwei Stellen mit
+  `delete_from_list` und `free_entity` im Zweig "Gegner besiegt" (`check_player_collision` und `player_attack`, Marker `enemy-killed`).
+- **Im Browser spielen:** die Variante `k4-geist` (nicht der Kern-Patch). Der Kern-Patch allein baut zwar, ist aber ein
+  Fehlerbild und kein stabiler Geist: Der Gegner bleibt in der Liste und in der Welt, die Berührung zählt in jedem Bild
+  erneut als Sieg. Gemessen (Prüfung unten, 6 s): Kill-Zähler 333 und mehr, Dauerexplosion (über 1600 Partikel-Nodes), "game->entities: 1 Nodes".
+  Das ist ein eindrucksvolles Beispiel dafür, dass `delete_from_list` mehr tut als Speicher aufzuräumen. Als Clip geeignet.
+- Die Pflege-Regel: Ändert sich der `enemy-killed`-Abschnitt, müssen beide Patches nachgezogen werden (`walkthrough/check.sh` prüft, dass beide anwendbar sind und bauen).
+
+### Reproduzierbare Prüfung (Browser)
+
+Die Zufallsbewegung (`wander`) macht Gegner unzuverlässig. Deshalb ein Gegner mit `chase` und ein festes Schwert:
+
+1. `tools/web/build-all.sh --out /tmp/wt --only original,k4-geist` (oder `make web`), dann `python3 -m http.server -d /tmp/wt`.
+2. `shell-test.html?v=k4-geist&datei=full-fancy/data/entities.txt&text=<Inhalt von k4-geist-test-entities.txt, URL-kodiert>` öffnen, "Klicken zum Spielen".
+3. Einmal `Pfeil links` antippen (Schwert holen), 6 Sekunden warten. Der Gegner läuft auf die Figur zu und wird besiegt.
+4. **Erwartung `k4-geist`:** HUD zeigt `x 1`, unter der Figur steht ein grauer Gegner. Taste `L` (kurz gedrückt halten, ca. 150 ms): "game->entities: 1 Nodes".
+5. **Erwartung `original`** (gleiche URL mit `v=original`): `x 1`, kein Gegner mehr, "game->entities: 0 Nodes".
+
+Geprüft am Stand dieses Commits (Chromium, Playwright).

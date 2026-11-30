@@ -1,0 +1,5 @@
+# Pruefdatei fuer die Variante k4-geist (und zum Vergleich: original)
+# Ersetzt full-fancy/data/entities.txt. Das Schwert liegt einen Schritt links vom Start (30, 30),
+# der Gegner verfolgt den Spieler (chase, 4 Kacheln entfernt) und laeuft auf ihn zu.
+ITEM 29 30 sword
+ENEMY 34 30 slime chase

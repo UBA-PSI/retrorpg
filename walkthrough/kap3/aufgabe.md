@@ -9,7 +9,7 @@ Ausgangspunkt: Tag `walk-02` (`git checkout walk-02`).
 2. `full-fancy/src/player.c`: Setzen Sie `steps` in `player_init` auf 0. Erhöhen Sie es in
    `player_move` nur dann um 1, wenn sich der Spieler wirklich bewegt (im `if`, das das Ziel
    prüft, nicht davor).
-3. `full-fancy/src/render_raylib.c`, Marker `hud`: Zeigen Sie neben dem Kill-Zähler den Text
+3. `full-fancy/src/render_raylib.c`, Marker `hud`: Zeigen Sie in der Mitte der Statusleiste (bei x = 400, links vom Kill-Zähler) den Text
    `Schritte: <Zahl>` an:
 
    ```c

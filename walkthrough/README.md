@@ -16,6 +16,8 @@ Jeder Tag ist ein Stand des Spiels:
 | `walk-03` | nach Kapitel 3: `int steps` im `Player`, Anzeige im HUD |
 | `walk-04` | nach Kapitel 4: `count_enemies()`, Anzeige im HUD |
 
+Kapitel 0 hat **keinen** Tag (siehe unten).
+
 Kapitel 0 hat keinen Tag: Dort ändern Sie nur `full-fancy/data/entities.txt`
 (`walkthrough/kap0/loesung.patch`).
 

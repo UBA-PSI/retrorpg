@@ -1,5 +1,5 @@
 diff --git a/full-fancy/data/entities.txt b/full-fancy/data/entities.txt
-index b0e7567..c632d34 100644
+index b0e7567..29ed5e5 100644
 --- a/full-fancy/data/entities.txt
 +++ b/full-fancy/data/entities.txt
 @@ -33,9 +33,12 @@ NPC 4 10 npc4
@@ -10,8 +10,8 @@ index b0e7567..c632d34 100644
 +ITEM 29 30 sword
  
  # --- Gegner ---
-+# Neu (Kapitel 0): eine Fledermaus in der Naehe des Starts
-+ENEMY 35 30 bat chase
++# Neu (Kapitel 0): ein Gegner, 7 Kacheln rechts vom Start
++ENEMY 37 30 slime wander
 +
  # Spinnen-Daemonen wandern zufaellig herum
  ENEMY 5 29 slime wander

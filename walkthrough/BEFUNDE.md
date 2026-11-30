@@ -26,6 +26,7 @@ Alle sechs Varianten zu bauen dauert etwa 13 Sekunden (`tools/web/build-all.sh`)
 
 - `retrorpg-assets.data`: 3.32 MB, `retrorpg-assets.js`: 10.4 KB (einmal für alle Varianten).
 - Komprimiert (gzip): wasm etwa 210 KB, js etwa 40 KB, assets.data etwa 3,1 MB (PNG und OGG sind schon komprimiert).
+- Optimierungsstufe: `-O2` (der Plan nannte `-Os`); die Größe liegt auch so deutlich im Budget, deshalb nicht umgestellt.
 - Budget war: wasm je ≤ 1 MB (erfüllt, ~0,5 MB), Assets ≤ 6 MB (erfüllt, 3,5 MB). Nichts davon lädt vor dem Klick auf "Klicken zum Spielen".
 - `audio/web/`: 1,2 MB (Musik-Loop 763 KB, Siegesmusik 324 KB, Rest klein), siehe `audio/web/LIZENZEN.md`.
 
@@ -103,10 +104,13 @@ Fix: `-sSTACK_SIZE=2MB` (Faktor 4 über dem gemessenen Minimum) und `-sALLOW_MEM
   `TILE_ROCK` Farbflächen aus Zeile 0 des Tilesets statt Sprites. Deshalb: neue Karte `assets/maps/walk_karte.txt` (60x36, Gras, Weg, See mit Brücke, Teich,
   Wald, Büsche, Felsen, Blumen, Garten) und `full-fancy/data/entities_ascii.txt` (4 NPCs, Schwert zwei Schritte links vom Start, 6 Gegner), außerdem
   korrigierte Ausschnitte in `draw_tile` (Busch (0,160), dunkler Busch (32,160), Fels (0,256)). Die große `.emap`-Karte ist davon nicht betroffen.
+- **Nachgebessert nach dem Review** (alle in `draw_tile`, im Browser mit der Variante `ascii-karte` geprüft): `TILE_BRIDGE` zeigte Blätter mit schwarzen Dreiecken
+  (Rechteck (64, 96)); jetzt Holzplanken mit senkrechter Maserung `(0, 896)` im Base-Tileset (Planken quer zu einer West-Ost-Brücke). `TILE_FLOWER` zeigte die Ecke eines Autotile-Blocks (`[A]Flower_pipo.png`, (0, 128)) mit schwarzem Rand;
+  jetzt Gras plus die rosa Blume `(160, 192)` aus dem Base-Tileset. `poster-ascii-karte.jpg` ist neu erzeugt.
 - `world_fancy.txt` hatte 16 Zeilen mit 79 statt 80 Zeichen (die rechte Randwand sprang nach links); auf 80 Zeichen korrigiert (eigener Commit).
 - `FLAG_WINDOW_RESIZABLE` würde die Canvas-Größe im Web auf die Fenstergröße setzen (raylib-Resize-Callback). Im Web wird das Flag nach `InitWindow` gelöscht und die Größe fest auf 1200x864 gesetzt; die Seite skaliert per CSS.
 - Die Dateigröße der `.js`-Dateien (153 KB je Variante) steckt fast ganz im emscripten-Laufzeitcode und ist je Variante gleich.
-- `k4-geist`: Der Patch (75 Zeilen Diff) lässt besiegte Gegner als graue Geister stehen (`hp <= 0`); Geister bewegen sich nicht, zählen nicht doppelt und werden von Hieben ignoriert. Ihre Nodes bleiben in der Taste-L-Kette.
+- `k4-geist`: Der Patch (75 Zeilen Diff, für die Seite zu lang; für `wt-diff` gibt es `k4-geist-kern.patch` mit nur den zwei auskommentierten Stellen, siehe `varianten/varianten.md`, dort auch die reproduzierbare Browser-Prüfung) lässt besiegte Gegner als graue Geister stehen (`hp <= 0`); Geister bewegen sich nicht, zählen nicht doppelt und werden von Hieben ignoriert. Ihre Nodes bleiben in der Taste-L-Kette.
 
 ## 9. Container (Linux, Kurs-Image)
 
@@ -120,10 +124,13 @@ Fix: `-sSTACK_SIZE=2MB` (Faktor 4 über dem gemessenen Minimum) und `-sALLOW_MEM
 
 - `walkthrough/check.sh` (alles grün): Marker je Tag; nativer Build und Web-Build je Tag ohne Warnungen; jede `zusatz.patch` baut; `kap0` und alle Varianten-Patches wenden an und bauen; `git diff walk-00 walk-04` enthält nur erwartete Dateien.
 - Browser (Playwright, `tools/web/shell-test.html`): alle sechs Varianten starten, Canvas nicht schwarz, Pfeiltaste ändert das Bild, keine Konsolenfehler (außer Favicon-404); `entities.txt`-Override ändert "Entities geladen" von 11 auf 1; Kartenüberschreibung (`walk_karte.txt`) ändert "Map geladen: 60x36" auf 7x4; `ascii-karte` meldet "Map geladen: 60x36", "Startposition: (6, 15)".
+- `k4-geist` nach dem Review (Playwright, `chase`-Gegner mit festem Schwert, `varianten/k4-geist-test-entities.txt`): HUD `x 1`, grauer Geist, L-Ansicht `game->entities: 1 Nodes`; dieselbe Prüfung mit `original`: `0 Nodes`. Der Kern-Patch allein: Kill-Zähler läuft in 6 s auf über 300.
+- Kapitel 0 nach dem Review: Gegner `ENEMY 37 30 slime wander` (7 Kacheln vom Start, `wander`), 8 s ohne Eingabe kein Game Over.
 - Der gemeinsame Playwright-Browser wurde während der Tests von anderen Sitzungen mitbenutzt; die Tests laufen deshalb in eigenen Tabs.
 
 ## 11. Offene Punkte
 
+- **Schritte-Sounds sind CC BY 3.0 (Namensnennung nötig, nicht CC0)**: gehört in die Lizenz-Fußzeile der Spielseite (Website, Arbeitspaket F2).
 - Lizenz "RPG Sound Pack" (artisticdude, CC0 laut Quelle) und Pipoya-Grafik: im Repo liegt keine Lizenzdatei; Schritte-Sounds sind CC BY 3.0 (Namensnennung), obwohl der Ordner "cc0" heißt.
 - Tags und Zweig sind lokal. Veröffentlichen (`git push origin walkthrough walk-00 ... walk-04`) entscheidet der Dozent.
 - Touch-Bedienung (Tastaturereignisse per `postMessage`) und Safari sind ungetestet.
