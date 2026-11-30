@@ -19,7 +19,8 @@
           "pfad": "full-fancy/data/entities.txt",
           "art": "entities"
         }
-      ]
+      ],
+      "poster": "poster-original.jpg"
     },
     "ascii-karte": {
       "titel": "Kleine Textkarte (60 x 36)",
@@ -44,7 +45,8 @@
           "pfad": "full-fancy/data/entities_ascii.txt",
           "art": "entities"
         }
-      ]
+      ],
+      "poster": "poster-ascii-karte.jpg"
     },
     "k1-schnell": {
       "titel": "Schneller laufen (MOVE_DELAY 3)",
@@ -64,7 +66,8 @@
           "pfad": "full-fancy/data/entities.txt",
           "art": "entities"
         }
-      ]
+      ],
+      "poster": "poster-original.jpg"
     },
     "k1-stumm": {
       "titel": "Ohne audio_update() (Musik stumm)",
@@ -84,7 +87,8 @@
           "pfad": "full-fancy/data/entities.txt",
           "art": "entities"
         }
-      ]
+      ],
+      "poster": "poster-original.jpg"
     },
     "k2-wasser": {
       "titel": "Wasser ist begehbar",
@@ -110,7 +114,8 @@
           "pfad": "full-fancy/data/entities_ascii.txt",
           "art": "entities"
         }
-      ]
+      ],
+      "poster": "poster-ascii-karte.jpg"
     },
     "k4-geist": {
       "titel": "Besiegte Gegner bleiben in der Liste",
@@ -130,7 +135,8 @@
           "pfad": "full-fancy/data/entities.txt",
           "art": "entities"
         }
-      ]
+      ],
+      "poster": "poster-original.jpg"
     }
   }
 }

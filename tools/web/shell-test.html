@@ -81,6 +81,9 @@ document.getElementById('start').addEventListener('click', async () => {
     await loadScript('retrorpg-' + variante + '.js');
   } catch (e) { log(String(e), true); }
 });
+// Tab-Falle: GLFW (im Spiel) ruft preventDefault() auf Tab auf, der Fokus kaeme nie aus dem Canvas.
+// Ein Capture-Handler auf window vor GLFW verhindert das (siehe walkthrough/BEFUNDE.md).
+window.addEventListener('keydown', (e) => { if (e.key === 'Tab') e.stopImmediatePropagation(); }, true);
 window.addEventListener('keydown', (e) => {
   if (document.activeElement === document.getElementById('canvas') &&
       ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
