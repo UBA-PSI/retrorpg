@@ -27,7 +27,7 @@ RAYLIB_LIBS = $(shell pkg-config --libs raylib 2>/dev/null || echo "-L/opt/homeb
 # Quelldateien
 SRC = src/game.c src/map.c src/player.c src/audio.c \
       src/entity.c src/list.c src/entity_loader.c src/interaction.c \
-      src/dialog.c src/quest.c src/enemy_ai.c \
+      src/dialog.c src/quest.c src/enemy_ai.c src/particle.c \
       src/main_raylib.c src/render_raylib.c
 
 # Include-Pfad

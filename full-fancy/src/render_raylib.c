@@ -11,7 +11,12 @@
  * - Autotiling für Wasser
  * - Extended Map Support (.emap)
  * - SPACE-Hinweis über NPCs
+ * - Partikel-Effekte (Staub, Funken, Glitzern, Konfetti)
+ * - Baumkronen und Dächer werden ÜBER den Figuren gezeichnet (Tiefe)
+ * - HUD mit Item-Icons aus dem Tileset
  */
+
+#include <math.h>   /* sinf() für das Schweben der Items */
 
 #include <stdio.h>
 #include <string.h>
@@ -20,6 +25,7 @@
 #include "entity.h"
 #include "list.h"
 #include "dialog.h"
+#include "particle.h"
 
 #ifdef USE_RAYLIB_AUDIO
 #include "audio.h"
@@ -73,8 +79,20 @@ static Texture2D tex_player_sheet;
 /** NPC-Spritesheets (verschiedene Charaktere für jeden NPC) */
 static Texture2D tex_npc[5];  /* npc1-4 + Reserve */
 
-/** Gegner-Spritesheet */
-static Texture2D tex_enemy;
+/** Gegner-Spritesheets (eins pro Gegner-Art) */
+static Texture2D tex_enemy;          /* "slime": wandert zufällig */
+static Texture2D tex_enemy_bat;      /* "bat": verfolgt den Spieler */
+static Texture2D tex_enemy_pumpkin;  /* "pumpkin": patrouilliert */
+
+/*
+ * Item-Icons im Base-Tileset ([Base]BaseChip_pipo.png).
+ * Angegeben als Ausschnitt (x, y, Breite, Höhe) in Pixeln.
+ * Ein Tile ist 32x32, also: x = Spalte * 32, y = Zeile * 32.
+ */
+static const Rectangle ICON_SWORD   = { 4 * 32, 132 * 32, 32, 32 };
+static const Rectangle ICON_KEY     = { 7 * 32, 131 * 32, 32, 32 };
+static const Rectangle ICON_AMULET  = { 0 * 32, 126 * 32, 32, 32 };
+static const Rectangle ICON_SKULL   = { 6 * 32, 131 * 32, 32, 32 };
 
 
 /** Hearts für Leben-Anzeige */
@@ -253,21 +271,44 @@ static void draw_extended_tile(int tile_id, int px, int py)
 }
 
 /**
- * Rendert alle Layer einer Extended Map.
+ * Gehört ein Layer "nach oben", also ÜBER die Figuren?
+ *
+ * Baumkronen und Dächer sollen den Spieler verdecken, wenn er dahinter
+ * läuft. In der Map heißen diese Layer "tree" und "..._up"
+ * (building_up, farm_up). strstr() sucht einen Teilstring.
+ */
+static bool is_upper_layer(const char *name)
+{
+    return strcmp(name, "tree") == 0 || strstr(name, "_up") != NULL;
+}
+
+/**
+ * Rendert die Layer einer Extended Map.
+ *
+ * Wird pro Frame ZWEIMAL aufgerufen:
+ *   1. upper = false: Boden, Wasser, Wände ...   (unter den Figuren)
+ *   2. Figuren zeichnen
+ *   3. upper = true:  Baumkronen, Dächer         (über den Figuren)
+ *
+ * So entsteht der Eindruck von Tiefe, obwohl alles flach gezeichnet wird.
  *
  * @param map Die Extended Map
  * @param cam_x Kamera X-Offset
  * @param cam_y Kamera Y-Offset
- * @param player_layer Index des Layers nach dem der Spieler gerendert wird (-1 = am Ende)
+ * @param upper true = nur obere Layer zeichnen, false = nur untere
  */
-static void render_extended_layers(Map *map, int cam_x, int cam_y, int player_layer)
+static void render_extended_layers(Map *map, int cam_x, int cam_y, bool upper)
 {
-    (void)player_layer;  /* Für später: Spieler zwischen Layern */
-
     for (int layer = 0; layer < map->layer_count; layer++)
     {
         MapLayer *ml = &map->layers[layer];
         if (ml->tiles == NULL)
+        {
+            continue;
+        }
+
+        /* Nur die Layer der gewünschten Ebene zeichnen */
+        if (is_upper_layer(ml->name) != upper)
         {
             continue;
         }
@@ -530,8 +571,10 @@ static void load_all_sprites(void)
     /* Reserve (gelber Charakter) */
     tex_npc[4] = load_texture_safe(CHAR_PATH "pipo-nekonin003.png");
 
-    /* Gegner (roter/böser Character) */
-    tex_enemy = load_texture_safe(CHAR_PATH "pipo-nekonin015.png");
+    /* Gegner: je Art ein eigenes Spritesheet */
+    tex_enemy = load_texture_safe(CHAR_PATH "pipo-nekonin015.png");          /* Spinnen-Dämon */
+    tex_enemy_bat = load_texture_safe(CHAR_PATH "pipo-nekonin020.png");      /* Fledermaus */
+    tex_enemy_pumpkin = load_texture_safe(CHAR_PATH "pipo-nekonin021.png");  /* Kürbis */
 
     /* Hearts für Leben */
     tex_hearts = load_texture_safe(HEALTH_PATH "hearts.png");
@@ -589,6 +632,8 @@ static void unload_all_sprites(void)
     }
 
     if (tex_enemy.id != 0) UnloadTexture(tex_enemy);
+    if (tex_enemy_bat.id != 0) UnloadTexture(tex_enemy_bat);
+    if (tex_enemy_pumpkin.id != 0) UnloadTexture(tex_enemy_pumpkin);
     if (tex_hearts.id != 0) UnloadTexture(tex_hearts);
 
     /* Wasser-Autotile freigeben */
@@ -796,12 +841,18 @@ static void draw_player(Player *player, int screen_x, int screen_y)
     int px = screen_x * TILE_SIZE;
     int py = screen_y * TILE_SIZE;
 
-    if (!player->alive)
+    if (!player->alive && tex_player_sheet.id != 0)
     {
-        /* Toter Spieler: Rotes X */
-        DrawRectangle(px, py, TILE_SIZE, TILE_SIZE, RED);
-        DrawLine(px, py, px + TILE_SIZE, py + TILE_SIZE, BLACK);
-        DrawLine(px + TILE_SIZE, py, px, py + TILE_SIZE, BLACK);
+        /*
+         * Toter Spieler: dasselbe Sprite, aber grau und um 90 Grad gekippt.
+         * DrawTexturePro dreht um den Punkt "origin". Damit die Figur um
+         * ihre Mitte kippt, liegt origin in der Mitte und dest wird um
+         * eine halbe Kachel verschoben.
+         */
+        Rectangle src = get_char_sprite_rect(DIR_DOWN, 1);
+        Rectangle dest = { px + TILE_SIZE / 2, py + TILE_SIZE / 2, TILE_SIZE, TILE_SIZE };
+        Vector2 origin = { TILE_SIZE / 2, TILE_SIZE / 2 };
+        DrawTexturePro(tex_player_sheet, src, dest, origin, 90, GRAY);
         return;
     }
 
@@ -811,10 +862,7 @@ static void draw_player(Player *player, int screen_x, int screen_y)
         int frame = player_is_moving ? anim_frame : 1;
         Rectangle src = get_char_sprite_rect(player->facing, frame);
         Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };
-
-        /* Mit Schwert: leicht getönt */
-        Color tint = player->has_sword ? (Color){150, 255, 255, 255} : WHITE;
-        DrawTexturePro(tex_player_sheet, src, dest, (Vector2){0, 0}, 0, tint);
+        DrawTexturePro(tex_player_sheet, src, dest, (Vector2){0, 0}, 0, WHITE);
     }
     else
     {
@@ -836,7 +884,7 @@ static void draw_entity(Entity *entity, int screen_x, int screen_y)
     Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };
 
     Texture2D *sheet = NULL;
-    Rectangle *item_rect = NULL;
+    const Rectangle *item_rect = NULL;
     Color fallback_color = MAGENTA;
 
     switch (entity->type)
@@ -860,18 +908,22 @@ static void draw_entity(Entity *entity, int screen_x, int screen_y)
             break;
 
         case ENTITY_ENEMY:
-            if (tex_enemy.id != 0)
-            {
+            /* Gegner-Art am Sprite-Namen erkennen (aus entities.txt) */
+            if (strstr(entity->sprite, "bat") != NULL)
+                sheet = &tex_enemy_bat;
+            else if (strstr(entity->sprite, "pumpkin") != NULL)
+                sheet = &tex_enemy_pumpkin;
+            else
                 sheet = &tex_enemy;
-            }
             fallback_color = RED;
             break;
 
         case ENTITY_ITEM:
-            /* Items: Immer Fallback-Farbe (kein passendes Icon im Tileset) */
+            /* Items: Icon aus dem Base-Tileset (falls bekannt) */
             if (strstr(entity->sprite, "sword") != NULL)
             {
-                fallback_color = GOLD;  /* Goldenes Schwert */
+                item_rect = &ICON_SWORD;
+                fallback_color = GOLD;
             }
             else if (strstr(entity->sprite, "chest") != NULL)
             {
@@ -894,7 +946,19 @@ static void draw_entity(Entity *entity, int screen_x, int screen_y)
     }
     else if (item_rect != NULL && tex_tileset.id != 0)
     {
-        /* Item aus Tileset */
+        /*
+         * Item aus Tileset, das sanft auf und ab schwebt.
+         *
+         * sinf() pendelt zwischen -1 und +1. GetTime() sind die Sekunden
+         * seit Programmstart. Mal 4 Pixel ergibt ein Schweben von +-4 Pixeln.
+         */
+        float bob = sinf((float)GetTime() * 3.0f) * 4.0f;
+
+        /* Schatten am Boden (wird kleiner, wenn das Item höher schwebt) */
+        DrawEllipse(px + TILE_SIZE / 2, py + TILE_SIZE - 6,
+                    12 + bob / 2, 4, (Color){0, 0, 0, 90});
+
+        dest.y += bob - 4;
         DrawTexturePro(tex_tileset, *item_rect, dest, (Vector2){0, 0}, 0, WHITE);
     }
     else
@@ -911,6 +975,68 @@ static void draw_entity(Entity *entity, int screen_x, int screen_y)
         }
         DrawText(symbol, px + TILE_SIZE/2 - 4, py + TILE_SIZE/2 - 8, 20, WHITE);
     }
+}
+
+/**
+ * Zeichnet alle Partikel aus der Liste.
+ *
+ * Ein ganz normaler Listendurchlauf (wie beim Zeichnen der Entities):
+ * Nur LESEN, nichts löschen. Gelöscht wird in particles_update().
+ *
+ * Partikel-Positionen sind in Tiles (float). Umrechnung in Pixel:
+ *   pixel = (tile - kamera) * TILE_SIZE
+ *
+ * Gegen Ende ihrer Lebenszeit werden Partikel durchsichtig:
+ *   alpha = 255 * life / max_life   (255 = voll sichtbar, 0 = unsichtbar)
+ */
+static void draw_particles(Node *particles, int cam_x, int cam_y)
+{
+    Node *curr = particles;
+    while (curr != NULL)
+    {
+        Particle *p = (Particle *)curr->data;
+
+        float px = (p->x - cam_x) * TILE_SIZE;
+        float py = (p->y - cam_y) * TILE_SIZE;
+        unsigned char alpha = (unsigned char)(255 * p->life / p->max_life);
+
+        DrawRectangle((int)(px - p->size / 2), (int)(py - p->size / 2),
+                      (int)p->size, (int)p->size,
+                      (Color){p->r, p->g, p->b, alpha});
+
+        curr = curr->next;
+    }
+}
+
+/**
+ * Zeichnet Text horizontal zentriert.
+ *
+ * MeasureTextEx() berechnet, wie breit der Text in Pixeln wird.
+ * Dann ist der linke Rand: (Fensterbreite - Textbreite) / 2
+ */
+static void draw_text_centered(const char *text, int y, int size, Color color)
+{
+    float spacing = (float)size / 10.0f;
+    Vector2 text_size = MeasureTextEx(game_font, text, (float)size, spacing);
+    draw_text(text, (WINDOW_WIDTH - (int)text_size.x) / 2, y, size, color);
+}
+
+/**
+ * Liefert das Icon (Ausschnitt im Tileset) zu einem Inventar-Item.
+ *
+ * @return Pointer auf das Rechteck, oder NULL wenn es kein Icon gibt
+ */
+static const Rectangle *icon_for_item(const char *item_name)
+{
+    if (strcmp(item_name, "Schluessel") == 0) return &ICON_KEY;
+    if (strcmp(item_name, "Amulett") == 0)    return &ICON_AMULET;
+    return NULL;
+}
+
+/** Zeichnet ein 32x32-Icon aus dem Tileset vergrößert auf 40x40 */
+static void draw_icon(const Rectangle *icon, int x, int y)
+{
+    DrawTexturePro(tex_tileset, *icon, (Rectangle){x, y, 40, 40}, (Vector2){0, 0}, 0, WHITE);
 }
 
 /*
@@ -1005,7 +1131,7 @@ void render_frame(Game *game)
     /* Extended Map: Multi-Layer Rendering */
     if (game->map.extended && extended_map_loaded)
     {
-        render_extended_layers(&game->map, game->camera.x, game->camera.y, -1);
+        render_extended_layers(&game->map, game->camera.x, game->camera.y, false);
     }
     else
     {
@@ -1044,7 +1170,16 @@ void render_frame(Game *game)
     int player_screen_y = game->player.y - game->camera.y;
     draw_player(&game->player, player_screen_x, player_screen_y);
 
-    /* 3a. Debug-Overlay für Collision (Toggle mit C-Taste) */
+    /* 3a. Obere Map-Layer (Baumkronen, Dächer) ÜBER den Figuren */
+    if (game->map.extended && extended_map_loaded)
+    {
+        render_extended_layers(&game->map, game->camera.x, game->camera.y, true);
+    }
+
+    /* 3b. Partikel (über allem in der Welt, unter dem HUD) */
+    draw_particles(game->particles, game->camera.x, game->camera.y);
+
+    /* 3c. Debug-Overlay für Collision (Toggle mit C-Taste) */
     if (debug_collision)
     {
         for (int y = 0; y < SCREEN_TILES_Y; y++)
@@ -1077,7 +1212,7 @@ void render_frame(Game *game)
         DrawText(player_pos, 10, 35, 20, YELLOW);
     }
 
-    /* 3b. SPACE-Hinweis über NPC anzeigen, wenn Spieler daneben steht */
+    /* 3d. SPACE-Hinweis über NPC anzeigen, wenn Spieler daneben steht */
     if (!dialog_is_active())
     {
         /* Position vor dem Spieler berechnen */
@@ -1119,8 +1254,8 @@ void render_frame(Game *game)
 
     if (game_victory)
     {
-        /* Victory Screen - goldener Hintergrund mit Glückwunsch */
-        DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 180});
+        /* Victory Screen - abgedunkelter Hintergrund, Konfetti kommt aus der Partikel-Liste */
+        DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 120});
 
         /* Goldener Banner */
         DrawRectangle(0, WINDOW_HEIGHT/2 - 100, WINDOW_WIDTH, 200, (Color){50, 40, 20, 240});
@@ -1128,35 +1263,42 @@ void render_frame(Game *game)
         DrawRectangle(0, WINDOW_HEIGHT/2 + 96, WINDOW_WIDTH, 2, (Color){255, 215, 0, 255});
 
         /* Text */
-        draw_text("QUEST ERFUELLT!", WINDOW_WIDTH/2 - 160, WINDOW_HEIGHT/2 - 80, 48, (Color){255, 215, 0, 255});
-        draw_text("Du hast den alten Wald von", WINDOW_WIDTH/2 - 200, WINDOW_HEIGHT/2 - 20, 28, WHITE);
-        draw_text("seinem Fluch befreit!", WINDOW_WIDTH/2 - 160, WINDOW_HEIGHT/2 + 15, 28, WHITE);
-        draw_text("Druecke R fuer neues Spiel", WINDOW_WIDTH/2 - 180, WINDOW_HEIGHT/2 + 60, 24, (Color){180, 180, 180, 255});
+        draw_text_centered("QUEST ERFUELLT!", WINDOW_HEIGHT/2 - 80, 48, (Color){255, 215, 0, 255});
+        draw_text_centered("Du hast den alten Wald von", WINDOW_HEIGHT/2 - 20, 28, WHITE);
+        draw_text_centered("seinem Fluch befreit!", WINDOW_HEIGHT/2 + 15, 28, WHITE);
+        draw_text_centered("Druecke R fuer neues Spiel", WINDOW_HEIGHT/2 + 60, 24, (Color){180, 180, 180, 255});
+
+        /* Konfetti über dem Banner noch einmal zeichnen, damit es davor fällt */
+        draw_particles(game->particles, game->camera.x, game->camera.y);
     }
     else if (!game->player.alive)
     {
-        /* Game Over Overlay */
-        DrawRectangle(0, WINDOW_HEIGHT/2 - 50, WINDOW_WIDTH, 120,
-                      (Color){0, 0, 0, 200});
-        draw_text("GAME OVER", WINDOW_WIDTH/2 - 120, WINDOW_HEIGHT/2 - 35, 48, RED);
-        draw_text("Druecke R zum Neustarten", WINDOW_WIDTH/2 - 180,
-                 WINDOW_HEIGHT/2 + 20, 28, WHITE);
+        /* Game Over Overlay - unterhalb der Mitte, damit man den
+         * umgefallenen Spieler (in der Bildmitte) noch sieht */
+        int banner_y = WINDOW_HEIGHT - 240;
+        DrawRectangle(0, banner_y, WINDOW_WIDTH, 120, (Color){0, 0, 0, 200});
+        draw_text_centered("GAME OVER", banner_y + 15, 48, RED);
+        draw_text_centered("Druecke R zum Neustarten", banner_y + 70, 28, WHITE);
     }
     else
     {
         /* Status-Bar unten (halbtransparenter Hintergrund) */
         DrawRectangle(0, WINDOW_HEIGHT - 55, WINDOW_WIDTH, 55, (Color){0, 0, 0, 150});
 
-        /* Schwert-Anzeige (türkis) */
         int x_offset = 20;
+        int icon_y = WINDOW_HEIGHT - 48;
+
+        /* Schwert als Icon */
         if (game->player.has_sword)
         {
-            draw_text("[Schwert]", x_offset, WINDOW_HEIGHT - 42, 32, (Color){100, 200, 255, 255});
-            x_offset += 160;
+            draw_icon(&ICON_SWORD, x_offset, icon_y);
+            x_offset += 50;
         }
 
-        /* Inventory-Items (leicht abgetöntes Weiß) */
-        Color item_color = (Color){220, 220, 220, 255};  /* Leicht abgetöntes Weiß */
+        /*
+         * Inventar: Liste durchlaufen, für jedes Item ein Icon zeichnen.
+         * Items ohne Icon werden als Text angezeigt.
+         */
         Node *inv = game->player.inventory;
         while (inv != NULL)
         {
@@ -1164,18 +1306,28 @@ void render_frame(Game *game)
             typedef struct { char name[32]; } InvItem;
             InvItem *item = (InvItem *)inv->data;
 
-            char item_text[40];
-            snprintf(item_text, sizeof(item_text), "[%s]", item->name);
-            draw_text(item_text, x_offset, WINDOW_HEIGHT - 42, 32, item_color);
-            x_offset += MeasureText(item_text, 32) + 20;
+            const Rectangle *icon = icon_for_item(item->name);
+            if (icon != NULL)
+            {
+                draw_icon(icon, x_offset, icon_y);
+                x_offset += 50;
+            }
+            else
+            {
+                draw_text(item->name, x_offset, WINDOW_HEIGHT - 42, 32, (Color){220, 220, 220, 255});
+                x_offset += (int)MeasureTextEx(game_font, item->name, 32, 3.2f).x + 20;
+            }
 
             inv = inv->next;
         }
 
-        /* Siege-Counter ganz rechts */
-        char kills_text[32];
-        snprintf(kills_text, sizeof(kills_text), "Siege: %d", game->player.kills);
-        draw_text(kills_text, WINDOW_WIDTH - 150, WINDOW_HEIGHT - 42, 32, (Color){255, 100, 100, 255});
+        /* Siege-Zähler rechtsbündig: Totenkopf + Zahl */
+        char kills_text[16];
+        snprintf(kills_text, sizeof(kills_text), "x %d", game->player.kills);
+        int text_w = (int)MeasureTextEx(game_font, kills_text, 32, 3.2f).x;
+        int kills_x = WINDOW_WIDTH - 20 - text_w;
+        draw_text(kills_text, kills_x, WINDOW_HEIGHT - 42, 32, (Color){255, 120, 120, 255});
+        draw_icon(&ICON_SKULL, kills_x - 48, icon_y);
     }
 
     /* 5. Dialog-Box (über allem) */
@@ -1231,8 +1383,11 @@ void render_frame(Game *game)
     Rectangle dest = { offset_x, offset_y, WINDOW_WIDTH * scale, WINDOW_HEIGHT * scale };
     DrawTexturePro(render_target.texture, src, dest, (Vector2){0, 0}, 0, WHITE);
 
-    /* FPS außerhalb des skalierten Bereichs (oben links am Bildschirmrand) */
-    DrawFPS(10, 10);
+    /* FPS nur im Debug-Modus (C-Taste), damit sie im Video nicht stören */
+    if (debug_collision)
+    {
+        DrawFPS(10, 10);
+    }
 
     EndDrawing();
 }

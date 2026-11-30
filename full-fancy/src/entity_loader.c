@@ -12,6 +12,7 @@
 #include <stdbool.h>
 #include "entity.h"
 #include "list.h"
+#include "enemy_ai.h"
 
 /**
  * Konvertiert einen String in einen EntityType.
@@ -47,14 +48,18 @@ static EntityType parse_type(const char *str)
  * DATEIFORMAT:
  * ------------
  * # Kommentarzeile (wird ignoriert)
- * TYPE X Y SPRITE
+ * TYPE X Y SPRITE [VERHALTEN]
+ *
+ * VERHALTEN ist optional und nur fuer Gegner gedacht:
+ * wander, chase oder patrol (ohne Angabe: wander).
  *
  * Beispiel:
  *   # NPCs
  *   NPC 10 5 villager
  *
  *   # Gegner
- *   ENEMY 15 8 slime
+ *   ENEMY 15 8 slime wander
+ *   ENEMY 20 9 bat chase
  *
  *   # Items
  *   ITEM 12 7 sword
@@ -110,23 +115,27 @@ bool load_entities(Node **entities, const char *filename)
         char type_str[32];
         int x, y;
         char sprite[32];
+        char behavior_name[32] = "wander";  /* Standard, falls nichts angegeben */
 
         /*
          * Zeile parsen mit sscanf()
          *
          * sscanf() liest formatierte Daten aus einem String.
-         * Das Format "%31s %d %d %31s" bedeutet:
+         * Das Format "%31s %d %d %31s %31s" bedeutet:
          * - %31s: String mit max 31 Zeichen (für type_str)
          * - %d: Integer (für x)
          * - %d: Integer (für y)
          * - %31s: String mit max 31 Zeichen (für sprite)
+         * - %31s: String mit max 31 Zeichen (für behavior_name, optional)
          *
-         * Die Rückgabe ist die Anzahl erfolgreich geparster Felder.
+         * Die Rückgabe ist die Anzahl erfolgreich geparster Felder:
+         * 4 ohne Verhalten, 5 mit Verhalten.
          */
-        int parsed = sscanf(line, "%31s %d %d %31s", type_str, &x, &y, sprite);
+        int parsed = sscanf(line, "%31s %d %d %31s %31s",
+                            type_str, &x, &y, sprite, behavior_name);
 
-        /* Alle 4 Felder erfolgreich geparst? */
-        if (parsed == 4)
+        /* Mindestens die ersten 4 Felder erfolgreich geparst? */
+        if (parsed >= 4)
         {
             /* String in EntityType umwandeln */
             EntityType type = parse_type(type_str);
@@ -142,6 +151,18 @@ bool load_entities(Node **entities, const char *filename)
 
             if (e != NULL)
             {
+                /*
+                 * Gegner bekommen ein Verhalten.
+                 *
+                 * behavior_from_name() liefert einen FUNKTIONSPOINTER,
+                 * den wir im Struct speichern. Aufgerufen wird die
+                 * Funktion erst spaeter, in update_enemies().
+                 */
+                if (type == ENTITY_ENEMY)
+                {
+                    e->behavior = behavior_from_name(behavior_name);
+                }
+
                 /*
                  * Entity zur Liste hinzufügen
                  *

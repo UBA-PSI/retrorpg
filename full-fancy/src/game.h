@@ -93,12 +93,16 @@ typedef struct {
  * - Player: Der Spieler mit Position und Zustand
  * - Camera: Der aktuelle Viewport
  * - Entities: Liste aller NPCs, Gegner und Items
+ * - Particles: Liste aller Partikel (Staub, Funken, Konfetti)
+ *
+ * Beide Listen benutzen dieselbe generische Liste aus list.h.
  */
 typedef struct {
     Map map;           /**< Die geladene Spielwelt */
     Player player;     /**< Der Spieler */
     GameCamera camera; /**< Kamera/Viewport */
-    Node *entities;    /**< Liste aller Entities */
+    Node *entities;    /**< Liste aller Entities (Daten: Entity*) */
+    Node *particles;   /**< Liste aller Partikel (Daten: Particle*) */
     bool running;      /**< Spiel läuft noch? */
     bool victory;      /**< Quest erfolgreich abgeschlossen? */
 } Game;

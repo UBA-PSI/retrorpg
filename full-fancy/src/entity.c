@@ -92,6 +92,10 @@ Entity* create_entity(int x, int y, EntityType type, const char *sprite)
     e->next_npc[0] = '\0';
     e->has_talked = false;
 
+    /* Gegner-KI: noch kein Verhalten (wird beim Laden gesetzt) */
+    e->behavior = NULL;
+    e->patrol_dx = 1;
+
     return e;
 }
 

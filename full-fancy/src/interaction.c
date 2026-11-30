@@ -6,6 +6,7 @@
  * - Items einsammeln (Schwert gibt Kampffaehigkeit)
  * - Gegner-Kollision (mit Schwert: Gegner besiegen, ohne: Game Over)
  * - NPCs blockieren und koennen angesprochen werden
+ * - Partikel-Effekte bei Einsammeln und Kampf
  */
 
 #include <string.h>
@@ -14,6 +15,7 @@
 #include "player.h"
 #include "map.h"
 #include "audio.h"
+#include "particle.h"
 
 /**
  * Findet eine Entity an der angegebenen Position.
@@ -69,8 +71,9 @@ static Entity* find_entity_at(Node *entities, int x, int y)
  *
  * @param player Pointer auf den Spieler
  * @param entities Pointer auf den Listenhead-Pointer (kann modifiziert werden!)
+ * @param particles Pointer auf den Partikel-Listenhead (für Effekte)
  */
-void check_player_collision(Player *player, Node **entities)
+void check_player_collision(Player *player, Node **entities, Node **particles)
 {
     /* Entity an Spieler-Position suchen */
     Entity *e = find_entity_at(*entities, player->x, player->y);
@@ -96,6 +99,10 @@ void check_player_collision(Player *player, Node **entities)
                 /* Schwert gefunden! */
                 player->has_sword = true;
             }
+
+            /* Effekt und Sound beim Einsammeln */
+            particles_sparkle(particles, e->x, e->y);
+            audio_play_sfx("pickup");
             /* Andere Items (Truhen etc.) könnten hier auch
              * spezielle Effekte haben */
 
@@ -121,6 +128,7 @@ void check_player_collision(Player *player, Node **entities)
             {
                 /* Spieler hat Schwert: Gegner besiegen */
                 audio_play_sfx("enemy_die");
+                particles_explosion(particles, e->x, e->y);
                 player->kills++;  /* Kill-Counter erhöhen */
                 delete_from_list(entities, e);
                 free_entity(e);
@@ -135,6 +143,7 @@ void check_player_collision(Player *player, Node **entities)
                  * und zeigen den Game-Over-Bildschirm.
                  */
                 audio_play_sfx("hit");
+                particles_explosion(particles, player->x, player->y);
                 player->alive = false;
             }
             break;

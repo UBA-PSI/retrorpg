@@ -12,13 +12,16 @@
  * KOMPILIEREN:
  *   make raylib
  *
- * STARTEN:
- *   ./game_raylib
+ * STARTEN (im Verzeichnis full-fancy/):
+ *   ./game_fancy
  *
  * STEUERUNG:
  *   - WASD oder Pfeiltasten: Bewegen
+ *   - SPACE/Enter: Mit NPC sprechen, Dialog schliessen
+ *   - R: Neustarten (bei Game Over oder Sieg)
+ *   - F: Vollbild, M: Musik an/aus
+ *   - C: Debug-Ansicht (Kollisionen, Koordinaten, FPS)
  *   - Q oder ESC: Beenden
- *   - R: Neustarten (bei Game Over)
  *
  * - Diese Version zeigt hübsche Sprites (falls vorhanden)
  * - Ohne Sprites werden farbige Rechtecke als Fallback gezeichnet
@@ -56,7 +59,7 @@ int main(int argc, char *argv[])
     if (!game_init(&game))
     {
         fprintf(stderr, "Fehler: Spiel konnte nicht initialisiert werden.\n");
-        fprintf(stderr, "Stelle sicher, dass assets/maps/world.txt existiert.\n");
+        fprintf(stderr, "Stelle sicher, dass assets/maps/samplemap.emap existiert.\n");
         return 1;
     }
 

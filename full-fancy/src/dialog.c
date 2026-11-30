@@ -150,7 +150,8 @@ bool dialog_interact_npc(Entity *npc, Player *player)
             /* Spieler hat das benötigte Item nicht */
             char msg[256];
             snprintf(msg, sizeof(msg), "Bring mir erst: %s", npc->requires_item);
-            dialog_show(npc->sprite, msg);
+            const char *speaker = (npc->name[0] != '\0') ? npc->name : npc->sprite;
+            dialog_show(speaker, msg);
             return true;
         }
         else

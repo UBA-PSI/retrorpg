@@ -8,12 +8,14 @@
  * - Structs mit verschiedenen Datentypen
  * - Enums fuer Typ-Unterscheidung
  * - Heap-Allokation (Entity* statt Entity)
+ * - Funktionspointer (Gegnerverhalten, siehe Behavior)
  */
 
 #ifndef ENTITY_H
 #define ENTITY_H
 
 #include <stdbool.h>
+#include "map.h"   /* fuer Map* im Behavior-Typ */
 
 /*
  * ============================================================================
@@ -36,6 +38,40 @@ typedef enum {
 
 /*
  * ============================================================================
+ * GEGNERVERHALTEN ALS FUNKTIONSPOINTER
+ * ============================================================================
+ *
+ * Verschiedene Gegner sollen sich verschieden verhalten:
+ *   - "wander": laeuft zufaellig herum
+ *   - "chase":  verfolgt den Spieler, wenn er nah genug ist
+ *   - "patrol": laeuft geradeaus hin und her
+ *
+ * Statt in update_enemies() ein grosses if/else ueber alle Typen zu bauen,
+ * speichert jede Entity einen POINTER AUF IHRE VERHALTENS-FUNKTION.
+ * update_enemies() ruft dann einfach  e->behavior(e, map, px, py)  auf,
+ * egal welche Funktion dahinter steckt.
+ *
+ * Der Typ "Behavior" ist ein Funktionspointer-Typ. Gelesen von innen nach aussen:
+ *
+ *   typedef void (*Behavior)(Entity *self, Map *map, int player_x, int player_y);
+ *                 ^^^^^^^^^^
+ *                 Behavior ist ein Pointer auf eine Funktion,
+ *                 die (Entity*, Map*, int, int) bekommt und void zurueckgibt.
+ *
+ * Jede Funktion mit genau dieser Signatur passt hinein, z.B.
+ *   void behavior_wander(Entity *self, Map *map, int player_x, int player_y);
+ *
+ * Damit wir "Entity" im Behavior-Typ benutzen koennen, BEVOR das Struct
+ * vollstaendig definiert ist, sagen wir dem Compiler vorab:
+ * "Es gibt ein struct Entity, Details folgen gleich."
+ */
+
+typedef struct Entity Entity;
+
+typedef void (*Behavior)(Entity *self, Map *map, int player_x, int player_y);
+
+/*
+ * ============================================================================
  * ENTITY-STRUKTUR
  * ============================================================================
  *
@@ -44,9 +80,10 @@ typedef enum {
  * - Typ (NPC, Enemy, Item)
  * - Sprite-Name (fuer Rendering)
  * - Animation-Daten (frame, move_timer)
+ * - Bei Gegnern: ein Verhalten (Funktionspointer, siehe oben)
  */
 
-typedef struct {
+struct Entity {
     int x, y;
     EntityType type;
     char sprite[32];
@@ -60,7 +97,11 @@ typedef struct {
     char gives_item[32];        /* Item das NPC gibt (leer = keins) */
     char next_npc[32];          /* Hinweis auf nächsten NPC */
     bool has_talked;            /* Schon mit NPC gesprochen? */
-} Entity;
+
+    /* Gegner-KI (nur fuer ENTITY_ENEMY, sonst NULL) */
+    Behavior behavior;          /* Pointer auf die Verhaltens-Funktion */
+    int patrol_dx;              /* Laufrichtung beim Patrouillieren: +1 oder -1 */
+};
 
 /*
  * ============================================================================

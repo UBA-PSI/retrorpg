@@ -5,7 +5,8 @@
  * Diese Datei enthaelt die gesamte Spiellogik mit allen Features:
  * - Quest-System
  * - Dialog-System
- * - Gegner-KI
+ * - Gegner-KI (Verhalten per Funktionspointer, siehe enemy_ai.c)
+ * - Partikel-Effekte (siehe particle.c)
  */
 
 #include <stdlib.h>
@@ -13,6 +14,8 @@
 #include "game.h"
 #include "entity.h"
 #include "dialog.h"
+#include "enemy_ai.h"
+#include "particle.h"
 
 /* ============================================================================
  * KONFIGURATION
@@ -28,12 +31,11 @@
 
 extern bool load_entities(Node **entities, const char *filename);
 extern void free_entity(void *entity);
-extern void check_player_collision(Player *player, Node **entities);
+extern void check_player_collision(Player *player, Node **entities, Node **particles);
 extern void quest_init(Node *entities);
 extern void dialog_init(void);
 extern void dialog_update(void);
 extern bool dialog_interact_npc(Entity *npc, Player *player);
-extern void update_enemies(Node *entities, Map *map);
 extern void audio_play_music(const char *name);
 
 /**
@@ -106,6 +108,7 @@ bool game_init(Game *game)
     camera_center_on(&game->camera, &game->player, &game->map);
 
     game->entities = NULL;
+    game->particles = NULL;
 
     if (!load_entities(&game->entities, ENTITIES_PATH))
     {
@@ -133,6 +136,19 @@ void game_update(Game *game, Input input)
         return;
     }
 
+    /*
+     * Partikel bewegen sich in JEDEM Frame weiter - auch auf dem
+     * Game-Over- und Sieg-Bildschirm. Deshalb steht das hier oben,
+     * vor den return-Anweisungen.
+     */
+    particles_update(&game->particles);
+
+    /* Sieg: Konfetti regnen lassen */
+    if (game_victory)
+    {
+        particles_confetti(&game->particles, game->camera.x, game->camera.y, SCREEN_TILES_X);
+    }
+
     bool needs_restart = !game->player.alive || game_victory;
 
     if (needs_restart)
@@ -146,6 +162,7 @@ void game_update(Game *game, Input input)
                 curr = curr->next;
             }
             free_list(&game->entities);
+            particles_free_all(&game->particles);
 
             game_victory = false;
             audio_play_music("overworld");
@@ -176,15 +193,25 @@ void game_update(Game *game, Input input)
         }
         else
         {
+            /* Alte Position merken, um zu sehen, ob der Schritt geklappt hat */
+            int old_x = game->player.x;
+            int old_y = game->player.y;
+
             player_move(&game->player, &game->map, dx, dy);
+
+            /* Wirklich bewegt? Dann eine kleine Staubwolke hinterlassen */
+            if (game->player.x != old_x || game->player.y != old_y)
+            {
+                particles_dust(&game->particles, old_x, old_y);
+            }
         }
 
         camera_center_on(&game->camera, &game->player, &game->map);
-        check_player_collision(&game->player, &game->entities);
+        check_player_collision(&game->player, &game->entities, &game->particles);
     }
 
-    update_enemies(game->entities, &game->map);
-    check_player_collision(&game->player, &game->entities);
+    update_enemies(game->entities, &game->map, game->player.x, game->player.y);
+    check_player_collision(&game->player, &game->entities, &game->particles);
 
     if (input.action)
     {
@@ -226,6 +253,8 @@ void game_cleanup(Game *game)
         curr = curr->next;
     }
     free_list(&game->entities);
+
+    particles_free_all(&game->particles);
 
     map_cleanup(&game->map);
 

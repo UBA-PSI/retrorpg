@@ -2,6 +2,13 @@
 # Entity-Definitionen für das Retro RPG Framework (Fancy Map 60x60)
 # ============================================================================
 #
+# Format: TYP X Y SPRITE [VERHALTEN]
+# VERHALTEN (nur fuer Gegner): wander, chase oder patrol
+#   wander = laeuft zufaellig herum
+#   chase  = verfolgt den Spieler, wenn er nah ist
+#   patrol = laeuft links/rechts hin und her
+# Welche Funktion zu welchem Namen gehoert, steht in enemy_ai.c.
+#
 # Map: 60x60, Startpunkt: (30,30)
 # WICHTIG: Row y=29 ist fast komplett offen (ein "Highway" durch die Map)
 # Alle NPCs sind entlang dieser Linie platziert, leicht auffindbar!
@@ -18,21 +25,28 @@ NPC 10 29 npc2
 
 # --- NPC 3: Der Gelehrte (npc3) ---
 # Östlich auf der offenen y=29 Linie
-NPC 45 29 npc3
+NPC 46 29 npc3
 
 # --- NPC 4: Die weise Frau (npc4) ---
 # Nordwestlich, auf offenem Feld
-NPC 3 10 npc4
+NPC 4 10 npc4
 
 # --- WICHTIG: Das Schwert! ---
 # Direkt links vom Start sichtbar
 ITEM 28 30 sword
 
 # --- Gegner ---
-# Verteilt entlang der offenen Bereiche
-ENEMY 5 29 slime
-ENEMY 50 29 slime
-ENEMY 40 35 slime
-ENEMY 38 40 slime
+# Spinnen-Daemonen wandern zufaellig herum
+ENEMY 5 29 slime wander
+ENEMY 38 40 slime wander
+
+# Kuerbis-Wachen patrouillieren auf geraden Wegen
+# (oberhalb vom Start, und westlich auf dem Weg zu Mira)
+ENEMY 34 27 pumpkin patrol
+ENEMY 14 28 pumpkin patrol
+
+# Fledermaeuse verfolgen den Spieler, wenn er naeher als 6 Felder kommt
+ENEMY 40 35 bat chase
+ENEMY 50 29 bat chase
 
 # ============================================================================
