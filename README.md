@@ -59,7 +59,7 @@ Zum interaktiven Walkthrough (Webseite im Website-Repo, freiwillig) gehören in 
   Voraussetzungen und Befunde: `walkthrough/BEFUNDE.md`. Der Spielcode bleibt gleich, Browser-Besonderheiten
   stehen nur in `#ifdef PLATFORM_WEB` (außerhalb der Marker).
 - **Varianten** (`walkthrough/varianten/`): Compiler-Flags und Patches für die Browser-Experimente.
-- **Checkpoints**: Tags `walk-00` bis `walk-04` (`walkthrough/tags.sh`), Aufgaben und Lösungen unter `walkthrough/kapN/`,
+- **Checkpoints**: Tags `walk-00` bis `walk-04` (`walkthrough/tags.sh`; Kapitel 0 hat keinen Tag, nur `walkthrough/kap0/loesung.patch`), Aufgaben und Lösungen unter `walkthrough/kapN/`,
   Beschreibung in `walkthrough/README.md`. `walkthrough/check.sh` baut alles durch.
 - **Marker** `/* WALK-BEGIN: name */ ... /* WALK-END: name */` im Quellcode liefern die Code-Ausschnitte der Webseite.
   **Marker nicht verschieben oder umbenennen, ohne die Webseite anzupassen** (Liste: `walkthrough/MARKER.md`,
