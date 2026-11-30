@@ -125,6 +125,124 @@ static bool debug_collision = false;
 
 /*
  * =============================================================================
+ * WEICHE BEWEGUNG
+ * =============================================================================
+ *
+ * Die Spiellogik denkt in ganzen Kacheln: Der Spieler steht auf (12, 7)
+ * und springt mit einem Tastendruck auf (13, 7). Würden wir genau das
+ * zeichnen, würde die Figur 48 Pixel auf einmal springen.
+ *
+ * Darum hat der Renderer eine eigene ZEICHEN-Position (float), die der
+ * echten Position in jedem Frame ein Stück hinterherläuft:
+ *
+ *   gezeichnet = gezeichnet + (echt - gezeichnet) * 0.25
+ *
+ * Pro Frame wird also ein Viertel des Rests aufgeholt:
+ *
+ *   Frame:      0     1     2     3     4    ...
+ *   gezeichnet: 12.0  12.25 12.44 12.58 12.68 ... -> 13.0
+ *
+ * WICHTIG: Die Spiellogik (game.c) merkt davon nichts. Kollisionen,
+ * Kämpfe und Dialoge benutzen weiter die ganzen Zahlen x und y.
+ * Weiche Bewegung ist reine Darstellung.
+ */
+
+/** Welcher Anteil des Abstands pro Frame aufgeholt wird (0.0 bis 1.0) */
+#define SMOOTH_FACTOR 0.25f
+
+/** Ab diesem Abstand (in Tiles) wird nicht geglitten, sondern gesprungen */
+#define SMOOTH_MAX_DISTANCE 3.0f
+
+/** Gezeichnete Kameraposition (linke obere Ecke, in Tiles) */
+static float view_x = 0.0f;
+static float view_y = 0.0f;
+
+/** Gezeichnete Spielerposition (in Tiles) */
+static float player_draw_x = 0.0f;
+static float player_draw_y = 0.0f;
+
+/** Wurden die Zeichen-Positionen schon einmal gesetzt? */
+static bool smooth_initialized = false;
+
+/**
+ * Bewegt einen gezeichneten Wert ein Stück in Richtung Zielwert.
+ *
+ * Ist der Abstand sehr groß (Neustart, Teleport), springen wir direkt
+ * zum Ziel, statt quer über die Karte zu gleiten.
+ *
+ * @param current aktueller gezeichneter Wert
+ * @param target  echter Wert aus der Spiellogik
+ * @return neuer gezeichneter Wert
+ */
+static float approach(float current, float target)
+{
+    float diff = target - current;
+
+    if (diff > SMOOTH_MAX_DISTANCE || diff < -SMOOTH_MAX_DISTANCE)
+    {
+        return target;
+    }
+    return current + diff * SMOOTH_FACTOR;
+}
+
+/**
+ * Aktualisiert alle Zeichen-Positionen (einmal pro Frame).
+ *
+ * Für die Entities liegt die Zeichen-Position direkt im Struct
+ * (draw_x, draw_y), weil es beliebig viele davon gibt.
+ */
+static void update_smooth_positions(Game *game)
+{
+    if (!smooth_initialized)
+    {
+        view_x = game->camera.x;
+        view_y = game->camera.y;
+        player_draw_x = game->player.x;
+        player_draw_y = game->player.y;
+        smooth_initialized = true;
+    }
+
+    view_x = approach(view_x, game->camera.x);
+    view_y = approach(view_y, game->camera.y);
+    player_draw_x = approach(player_draw_x, game->player.x);
+    player_draw_y = approach(player_draw_y, game->player.y);
+
+    Node *curr = game->entities;
+    while (curr != NULL)
+    {
+        Entity *e = (Entity *)curr->data;
+        e->draw_x = approach(e->draw_x, e->x);
+        e->draw_y = approach(e->draw_y, e->y);
+        curr = curr->next;
+    }
+}
+
+/**
+ * Rechnet eine Position in Tiles (float) in Bildschirm-Pixel um.
+ *
+ *   pixel = (tile - kamera) * TILE_SIZE
+ *
+ * roundf() rundet auf ganze Pixel, sonst flimmert die Pixel-Art.
+ */
+static int to_screen_x(float tile_x)
+{
+    return (int)roundf((tile_x - view_x) * TILE_SIZE);
+}
+
+static int to_screen_y(float tile_y)
+{
+    return (int)roundf((tile_y - view_y) * TILE_SIZE);
+}
+
+/** Ist eine Pixel-Position (zumindest teilweise) auf dem Bildschirm? */
+static bool is_on_screen(int px, int py)
+{
+    return px > -TILE_SIZE && px < WINDOW_WIDTH &&
+           py > -TILE_SIZE && py < WINDOW_HEIGHT;
+}
+
+/*
+ * =============================================================================
  * EXTENDED MAP RENDERING (Multi-Layer mit Tile-IDs aus .emap)
  * =============================================================================
  */
@@ -292,13 +410,19 @@ static bool is_upper_layer(const char *name)
  *
  * So entsteht der Eindruck von Tiefe, obwohl alles flach gezeichnet wird.
  *
+ * Gezeichnet werden nur die Kacheln, die gerade sichtbar sind. Weil die
+ * Kamera weich gleitet, kann eine Kachel halb angeschnitten sein. Deshalb
+ * zeichnen wir eine Kachel mehr als SCREEN_TILES_X bzw. SCREEN_TILES_Y.
+ *
  * @param map Die Extended Map
- * @param cam_x Kamera X-Offset
- * @param cam_y Kamera Y-Offset
  * @param upper true = nur obere Layer zeichnen, false = nur untere
  */
-static void render_extended_layers(Map *map, int cam_x, int cam_y, bool upper)
+static void render_extended_layers(Map *map, bool upper)
 {
+    /* Erste (ganz oder teilweise) sichtbare Kachel */
+    int first_x = (int)floorf(view_x);
+    int first_y = (int)floorf(view_y);
+
     for (int layer = 0; layer < map->layer_count; layer++)
     {
         MapLayer *ml = &map->layers[layer];
@@ -313,12 +437,12 @@ static void render_extended_layers(Map *map, int cam_x, int cam_y, bool upper)
             continue;
         }
 
-        for (int y = 0; y < SCREEN_TILES_Y; y++)
+        for (int y = 0; y <= SCREEN_TILES_Y; y++)
         {
-            for (int x = 0; x < SCREEN_TILES_X; x++)
+            for (int x = 0; x <= SCREEN_TILES_X; x++)
             {
-                int world_x = cam_x + x;
-                int world_y = cam_y + y;
+                int world_x = first_x + x;
+                int world_y = first_y + y;
 
                 /* Bounds-Check */
                 if (world_x < 0 || world_x >= map->width ||
@@ -330,9 +454,7 @@ static void render_extended_layers(Map *map, int cam_x, int cam_y, bool upper)
                 int tile_id = ml->tiles[world_y * map->width + world_x];
                 if (tile_id != 0)
                 {
-                    int px = x * TILE_SIZE;
-                    int py = y * TILE_SIZE;
-                    draw_extended_tile(tile_id, px, py);
+                    draw_extended_tile(tile_id, to_screen_x(world_x), to_screen_y(world_y));
                 }
             }
         }
@@ -830,17 +952,14 @@ static void draw_tile_autotile(Map *map, int world_x, int world_y, int screen_x,
 }
 
 /**
- * Zeichnet den Spieler an der angegebenen Position.
+ * Zeichnet den Spieler an der angegebenen Pixel-Position.
  *
  * @param player Zeiger auf den Spieler
- * @param screen_x Bildschirm-X (in Tiles)
- * @param screen_y Bildschirm-Y (in Tiles)
+ * @param px Bildschirm-X in Pixeln (linke Kante)
+ * @param py Bildschirm-Y in Pixeln (obere Kante)
  */
-static void draw_player(Player *player, int screen_x, int screen_y)
+static void draw_player(Player *player, int px, int py)
 {
-    int px = screen_x * TILE_SIZE;
-    int py = screen_y * TILE_SIZE;
-
     if (!player->alive && tex_player_sheet.id != 0)
     {
         /*
@@ -871,75 +990,70 @@ static void draw_player(Player *player, int screen_x, int screen_y)
 }
 
 /**
- * Zeichnet eine Entity an der angegebenen Position.
+ * Liefert das Spritesheet für eine Figur (NPC oder Gegner).
  *
- * @param entity Zeiger auf die Entity
- * @param screen_x Bildschirm-X (in Tiles)
- * @param screen_y Bildschirm-Y (in Tiles)
+ * Welches Bild benutzt wird, steht im Sprite-Namen aus entities.txt
+ * (z.B. "npc2" oder "bat"). strstr() prüft, ob der Name den Text enthält.
+ *
+ * @return Pointer auf die Textur, oder NULL (Items, fehlende Datei)
  */
-static void draw_entity(Entity *entity, int screen_x, int screen_y)
+static Texture2D *sheet_for_entity(Entity *entity)
 {
-    int px = screen_x * TILE_SIZE;
-    int py = screen_y * TILE_SIZE;
-    Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };
-
     Texture2D *sheet = NULL;
-    const Rectangle *item_rect = NULL;
-    Color fallback_color = MAGENTA;
 
-    switch (entity->type)
+    if (entity->type == ENTITY_NPC)
     {
-        case ENTITY_NPC:
-            /* Verschiedene NPCs basierend auf Sprite-Name (npc1, npc2, npc3, npc4) */
-            {
-                int npc_idx = 0;  /* Default: erster NPC */
-                if (strstr(entity->sprite, "npc1") != NULL) npc_idx = 0;
-                else if (strstr(entity->sprite, "npc2") != NULL) npc_idx = 1;
-                else if (strstr(entity->sprite, "npc3") != NULL) npc_idx = 2;
-                else if (strstr(entity->sprite, "npc4") != NULL) npc_idx = 3;
-                else npc_idx = 4;  /* Reserve für andere NPCs */
-
-                if (tex_npc[npc_idx].id != 0)
-                {
-                    sheet = &tex_npc[npc_idx];
-                }
-            }
-            fallback_color = BLUE;
-            break;
-
-        case ENTITY_ENEMY:
-            /* Gegner-Art am Sprite-Namen erkennen (aus entities.txt) */
-            if (strstr(entity->sprite, "bat") != NULL)
-                sheet = &tex_enemy_bat;
-            else if (strstr(entity->sprite, "pumpkin") != NULL)
-                sheet = &tex_enemy_pumpkin;
-            else
-                sheet = &tex_enemy;
-            fallback_color = RED;
-            break;
-
-        case ENTITY_ITEM:
-            /* Items: Icon aus dem Base-Tileset (falls bekannt) */
-            if (strstr(entity->sprite, "sword") != NULL)
-            {
-                item_rect = &ICON_SWORD;
-                fallback_color = GOLD;
-            }
-            else if (strstr(entity->sprite, "chest") != NULL)
-            {
-                fallback_color = (Color){139, 90, 43, 255};  /* Braune Truhe */
-            }
-            else
-            {
-                fallback_color = YELLOW;
-            }
-            /* item_rect bleibt NULL -> Fallback wird genutzt */
-            break;
+        if (strstr(entity->sprite, "npc1") != NULL)      sheet = &tex_npc[0];
+        else if (strstr(entity->sprite, "npc2") != NULL) sheet = &tex_npc[1];
+        else if (strstr(entity->sprite, "npc3") != NULL) sheet = &tex_npc[2];
+        else if (strstr(entity->sprite, "npc4") != NULL) sheet = &tex_npc[3];
+        else                                             sheet = &tex_npc[4];
+    }
+    else if (entity->type == ENTITY_ENEMY)
+    {
+        if (strstr(entity->sprite, "bat") != NULL)          sheet = &tex_enemy_bat;
+        else if (strstr(entity->sprite, "pumpkin") != NULL) sheet = &tex_enemy_pumpkin;
+        else                                                sheet = &tex_enemy;
     }
 
-    if (sheet != NULL && sheet->id != 0)
+    /* Textur nicht geladen? Dann so tun, als gäbe es keine */
+    if (sheet != NULL && sheet->id == 0)
     {
-        /* NPCs: Idle-Frame (Mitte = 1), Enemies: animiert */
+        return NULL;
+    }
+    return sheet;
+}
+
+/**
+ * Liefert das Icon (Ausschnitt im Tileset) für ein Item auf der Karte.
+ *
+ * @return Pointer auf das Rechteck, oder NULL wenn es kein Icon gibt
+ */
+static const Rectangle *icon_for_entity(Entity *entity)
+{
+    if (entity->type == ENTITY_ITEM && strstr(entity->sprite, "sword") != NULL)
+    {
+        return &ICON_SWORD;
+    }
+    return NULL;
+}
+
+/**
+ * Zeichnet eine Entity an der angegebenen Pixel-Position.
+ *
+ * @param entity Zeiger auf die Entity
+ * @param px Bildschirm-X in Pixeln (linke Kante)
+ * @param py Bildschirm-Y in Pixeln (obere Kante)
+ */
+static void draw_entity(Entity *entity, int px, int py)
+{
+    Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };
+    Texture2D *sheet = sheet_for_entity(entity);
+    const Rectangle *item_rect = icon_for_entity(entity);
+
+    if (sheet != NULL)
+    {
+        /* NPCs: Idle-Frame (Mitte = 1), Gegner: animiert */
         int frame = (entity->type == ENTITY_NPC) ? 1 : anim_frame;
         Rectangle src = get_char_sprite_rect(DIR_DOWN, frame);
         DrawTexturePro(*sheet, src, dest, (Vector2){0, 0}, 0, WHITE);
@@ -963,16 +1077,16 @@ static void draw_entity(Entity *entity, int screen_x, int screen_y)
     }
     else
     {
-        draw_fallback_tile(px, py, fallback_color);
-
-        /* Symbol für Entity-Typ */
+        /* Fallback: farbiges Kästchen mit Symbol */
+        Color color = MAGENTA;
         const char *symbol = "?";
         switch (entity->type)
         {
-            case ENTITY_NPC:   symbol = "N"; break;
-            case ENTITY_ENEMY: symbol = "!"; break;
-            case ENTITY_ITEM:  symbol = "*"; break;
+            case ENTITY_NPC:   color = BLUE;   symbol = "N"; break;
+            case ENTITY_ENEMY: color = RED;    symbol = "!"; break;
+            case ENTITY_ITEM:  color = YELLOW; symbol = "*"; break;
         }
+        draw_fallback_tile(px, py, color);
         DrawText(symbol, px + TILE_SIZE/2 - 4, py + TILE_SIZE/2 - 8, 20, WHITE);
     }
 }
@@ -984,23 +1098,23 @@ static void draw_entity(Entity *entity, int screen_x, int screen_y)
  * Nur LESEN, nichts löschen. Gelöscht wird in particles_update().
  *
  * Partikel-Positionen sind in Tiles (float). Umrechnung in Pixel:
- *   pixel = (tile - kamera) * TILE_SIZE
+ *   pixel = (tile - kamera) * TILE_SIZE    (siehe to_screen_x)
  *
  * Gegen Ende ihrer Lebenszeit werden Partikel durchsichtig:
  *   alpha = 255 * life / max_life   (255 = voll sichtbar, 0 = unsichtbar)
  */
-static void draw_particles(Node *particles, int cam_x, int cam_y)
+static void draw_particles(Node *particles)
 {
     Node *curr = particles;
     while (curr != NULL)
     {
         Particle *p = (Particle *)curr->data;
 
-        float px = (p->x - cam_x) * TILE_SIZE;
-        float py = (p->y - cam_y) * TILE_SIZE;
+        int px = to_screen_x(p->x);
+        int py = to_screen_y(p->y);
         unsigned char alpha = (unsigned char)(255 * p->life / p->max_life);
 
-        DrawRectangle((int)(px - p->size / 2), (int)(py - p->size / 2),
+        DrawRectangle(px - (int)(p->size / 2), py - (int)(p->size / 2),
                       (int)p->size, (int)p->size,
                       (Color){p->r, p->g, p->b, alpha});
 
@@ -1037,6 +1151,190 @@ static const Rectangle *icon_for_item(const char *item_name)
 static void draw_icon(const Rectangle *icon, int x, int y)
 {
     DrawTexturePro(tex_tileset, *icon, (Rectangle){x, y, 40, 40}, (Vector2){0, 0}, 0, WHITE);
+}
+
+/*
+ * =============================================================================
+ * LISTEN-OVERLAY (Taste L)
+ * =============================================================================
+ *
+ * Zeigt die Entity-Liste so, wie sie im Speicher aussieht:
+ *
+ *   game->entities -> [Node] -> [Node] -> [Node] -> NULL
+ *                       |         |         |
+ *                       v         v         v
+ *                     Entity    Entity    Entity   (in der Spielwelt)
+ *
+ * Jedes Kästchen ist ein Node. Die dünne Linie vom Kästchen zur Figur
+ * ist der data-Pointer des Nodes. Wird ein Gegner besiegt, verschwindet
+ * sein Kästchen aus der Kette: delete_from_list() + free_entity().
+ */
+
+/** Overlay an/aus (Taste L) */
+static bool show_list_overlay = false;
+
+/** Wie viele Frames die Meldung "delete_from_list()" noch sichtbar ist */
+static int delete_message_timer = 0;
+
+/** Listenlänge im letzten Frame (um Löschungen zu bemerken) */
+static int last_entity_count = -1;
+
+/* Maße eines Node-Kästchens in Pixeln */
+#define NODE_BOX_W 66
+#define NODE_BOX_H 78
+#define NODE_ARROW_W 22
+
+/** Zählt die Nodes einer Liste (ein einfacher Durchlauf) */
+static int count_nodes(Node *list)
+{
+    int count = 0;
+    for (Node *curr = list; curr != NULL; curr = curr->next)
+    {
+        count++;
+    }
+    return count;
+}
+
+/** Zeichnet einen Pfeil nach rechts von (x, y) aus, Länge NODE_ARROW_W */
+static void draw_arrow_right(int x, int y, Color color)
+{
+    DrawLine(x + 2, y, x + NODE_ARROW_W - 4, y, color);
+    DrawTriangle((Vector2){x + NODE_ARROW_W - 2, y},
+                 (Vector2){x + NODE_ARROW_W - 9, y - 5},
+                 (Vector2){x + NODE_ARROW_W - 9, y + 5}, color);
+}
+
+/**
+ * Zeichnet ein Node-Kästchen mit Mini-Bild, Typ und Adresse.
+ */
+static void draw_node_box(Entity *e, Node *node, int x, int y, Color border)
+{
+    DrawRectangle(x, y, NODE_BOX_W, NODE_BOX_H, (Color){20, 20, 30, 230});
+    DrawRectangleLines(x, y, NODE_BOX_W, NODE_BOX_H, border);
+
+    /* Mini-Bild der Entity (32x32 Pixel, wie im Spiel) */
+    Rectangle dest = { x + (NODE_BOX_W - 36) / 2, y + 4, 36, 36 };
+    Texture2D *sheet = sheet_for_entity(e);
+    const Rectangle *icon = icon_for_entity(e);
+    if (sheet != NULL)
+    {
+        DrawTexturePro(*sheet, get_char_sprite_rect(DIR_DOWN, 1), dest, (Vector2){0, 0}, 0, WHITE);
+    }
+    else if (icon != NULL)
+    {
+        DrawTexturePro(tex_tileset, *icon, dest, (Vector2){0, 0}, 0, WHITE);
+    }
+
+    /* Typ als Text */
+    const char *type_name = "?";
+    switch (e->type)
+    {
+        case ENTITY_NPC:   type_name = "NPC";   break;
+        case ENTITY_ENEMY: type_name = "ENEMY"; break;
+        case ENTITY_ITEM:  type_name = "ITEM";  break;
+    }
+    draw_text(type_name, x + 5, y + 42, 18, border);
+
+    /*
+     * Die letzten 4 Hex-Ziffern der Node-Adresse, z.B. "..a3f0".
+     * %p gibt einen Pointer als Hex-Zahl aus. Die ganze Adresse wäre zu
+     * lang, aber die Endung zeigt: Jeder Node liegt woanders auf dem Heap.
+     */
+    char address[32];
+    snprintf(address, sizeof(address), "%p", (void *)node);
+    size_t len = strlen(address);
+    char short_address[16];
+    snprintf(short_address, sizeof(short_address), "..%s", (len > 4) ? address + len - 4 : address);
+    draw_text(short_address, x + 5, y + 60, 16, (Color){150, 150, 160, 255});
+}
+
+/**
+ * Zeichnet das komplette Listen-Overlay.
+ */
+static void draw_list_overlay(Game *game)
+{
+    Color text_color = (Color){230, 230, 230, 255};
+    Color arrow_color = (Color){200, 200, 200, 255};
+
+    /* Löschung bemerkt? Dann kurz eine Meldung anzeigen */
+    int entity_count = count_nodes(game->entities);
+    if (last_entity_count >= 0 && entity_count < last_entity_count)
+    {
+        delete_message_timer = 120;  /* 2 Sekunden bei 60 FPS */
+    }
+    last_entity_count = entity_count;
+
+    /* Halbtransparenter Hintergrund oben, so hoch wie nötig:
+     * Wie viele Kästchen passen in eine Zeile, wie viele Zeilen braucht es? */
+    int per_row = (WINDOW_WIDTH - 32) / (NODE_BOX_W + NODE_ARROW_W);
+    int rows = (entity_count + 1 + per_row - 1) / per_row;   /* +1 für den Kopf */
+    if (rows < 1) rows = 1;
+    int panel_h = rows * (NODE_BOX_H + 12) + 80;
+    DrawRectangle(0, 0, WINDOW_WIDTH, panel_h, (Color){0, 0, 0, 170});
+
+    /* Start: der Listenkopf */
+    int x = 16;
+    int y = 40;
+    draw_text("game->entities", x, 10, 24, (Color){255, 220, 100, 255});
+    DrawRectangle(x, y + NODE_BOX_H / 2 - 8, 14, 14, (Color){255, 220, 100, 255});
+    draw_arrow_right(x + 14, y + NODE_BOX_H / 2, arrow_color);
+    x += 14 + NODE_ARROW_W;
+
+    /* Die Liste durchlaufen - genau wie überall sonst im Spiel */
+    Node *curr = game->entities;
+    while (curr != NULL)
+    {
+        Entity *e = (Entity *)curr->data;
+
+        /* Kein Platz mehr in der Zeile? Dann in die nächste Zeile */
+        if (x + NODE_BOX_W + NODE_ARROW_W > WINDOW_WIDTH - 16)
+        {
+            x = 16;
+            y += NODE_BOX_H + 12;
+        }
+
+        /* Rahmenfarbe nach Typ: Gegner rot, Items gold, NPCs blau */
+        Color border = (Color){120, 180, 255, 255};
+        if (e->type == ENTITY_ENEMY) border = (Color){255, 100, 100, 255};
+        if (e->type == ENTITY_ITEM)  border = (Color){255, 215, 0, 255};
+
+        draw_node_box(e, curr, x, y, border);
+
+        /* data-Pointer: Linie vom Kästchen zur Figur in der Welt */
+        int ex = to_screen_x(e->draw_x) + TILE_SIZE / 2;
+        int ey = to_screen_y(e->draw_y) + TILE_SIZE / 2;
+        if (is_on_screen(ex, ey) && ey > panel_h)
+        {
+            Color line = border;
+            line.a = 140;
+            DrawLine(x + NODE_BOX_W / 2, y + NODE_BOX_H, ex, ey, line);
+            DrawCircle(ex, ey, 4, line);
+        }
+
+        /* next-Pointer: Pfeil zum nächsten Kästchen */
+        draw_arrow_right(x + NODE_BOX_W, y + NODE_BOX_H / 2, arrow_color);
+        x += NODE_BOX_W + NODE_ARROW_W;
+
+        curr = curr->next;
+    }
+
+    /* Ende der Liste */
+    draw_text("NULL", x + 2, y + NODE_BOX_H / 2 - 12, 24, (Color){160, 160, 160, 255});
+
+    /* Zweite Liste: Partikel (nur die Anzahl, es sind zu viele zum Zeichnen) */
+    char info[96];
+    snprintf(info, sizeof(info), "game->entities: %d Nodes     game->particles: %d Nodes",
+             entity_count, count_nodes(game->particles));
+    draw_text(info, 16, panel_h - 30, 22, text_color);
+
+    /* Meldung nach einer Löschung */
+    if (delete_message_timer > 0)
+    {
+        delete_message_timer--;
+        const char *msg = "delete_from_list() + free_entity()";
+        int msg_w = (int)MeasureTextEx(game_font, msg, 24, 2.4f).x;
+        draw_text(msg, WINDOW_WIDTH - 16 - msg_w, 10, 24, (Color){255, 120, 120, 255});
+    }
 }
 
 /*
@@ -1115,6 +1413,9 @@ void render_frame(Game *game)
     int offset_x = (screen_w - (int)(WINDOW_WIDTH * scale)) / 2;
     int offset_y = (screen_h - (int)(WINDOW_HEIGHT * scale)) / 2;
 
+    /* Weiche Bewegung: gezeichnete Positionen ein Stück nachziehen */
+    update_smooth_positions(game);
+
     /* In RenderTexture zeichnen (fixe Auflösung) */
     BeginTextureMode(render_target);
 
@@ -1131,11 +1432,11 @@ void render_frame(Game *game)
     /* Extended Map: Multi-Layer Rendering */
     if (game->map.extended && extended_map_loaded)
     {
-        render_extended_layers(&game->map, game->camera.x, game->camera.y, false);
+        render_extended_layers(&game->map, false);
     }
     else
     {
-        /* Standard-Rendering mit Autotiling */
+        /* Standard-Rendering mit Autotiling (alte .txt-Maps, ohne weiche Kamera) */
         for (int y = 0; y < SCREEN_TILES_Y; y++)
         {
             for (int x = 0; x < SCREEN_TILES_X; x++)
@@ -1147,37 +1448,34 @@ void render_frame(Game *game)
         }
     }
 
-    /* 2. Entities rendern */
+    /* 2. Entities rendern (an ihrer gezeichneten, weichen Position) */
     Node *curr = game->entities;
     while (curr != NULL)
     {
         Entity *e = (Entity *)curr->data;
 
-        int screen_x = e->x - game->camera.x;
-        int screen_y = e->y - game->camera.y;
+        int px = to_screen_x(e->draw_x);
+        int py = to_screen_y(e->draw_y);
 
-        if (screen_x >= 0 && screen_x < SCREEN_TILES_X &&
-            screen_y >= 0 && screen_y < SCREEN_TILES_Y)
+        if (is_on_screen(px, py))
         {
-            draw_entity(e, screen_x, screen_y);
+            draw_entity(e, px, py);
         }
 
         curr = curr->next;
     }
 
     /* 3. Spieler rendern */
-    int player_screen_x = game->player.x - game->camera.x;
-    int player_screen_y = game->player.y - game->camera.y;
-    draw_player(&game->player, player_screen_x, player_screen_y);
+    draw_player(&game->player, to_screen_x(player_draw_x), to_screen_y(player_draw_y));
 
     /* 3a. Obere Map-Layer (Baumkronen, Dächer) ÜBER den Figuren */
     if (game->map.extended && extended_map_loaded)
     {
-        render_extended_layers(&game->map, game->camera.x, game->camera.y, true);
+        render_extended_layers(&game->map, true);
     }
 
     /* 3b. Partikel (über allem in der Welt, unter dem HUD) */
-    draw_particles(game->particles, game->camera.x, game->camera.y);
+    draw_particles(game->particles);
 
     /* 3c. Debug-Overlay für Collision (Toggle mit C-Taste) */
     if (debug_collision)
@@ -1188,8 +1486,8 @@ void render_frame(Game *game)
             {
                 int world_x = game->camera.x + x;
                 int world_y = game->camera.y + y;
-                int px = x * TILE_SIZE;
-                int py = y * TILE_SIZE;
+                int px = to_screen_x(world_x);
+                int py = to_screen_y(world_y);
 
                 if (map_is_solid(&game->map, world_x, world_y))
                 {
@@ -1234,10 +1532,8 @@ void render_frame(Game *game)
             if (e->type == ENTITY_NPC && e->x == target_x && e->y == target_y)
             {
                 /* NPC gefunden - Hinweis über dem NPC anzeigen */
-                int npc_screen_x = e->x - game->camera.x;
-                int npc_screen_y = e->y - game->camera.y;
-                int px = npc_screen_x * TILE_SIZE + TILE_SIZE / 2;
-                int py = npc_screen_y * TILE_SIZE - 10;
+                int px = to_screen_x(e->draw_x) + TILE_SIZE / 2;
+                int py = to_screen_y(e->draw_y) - 10;
 
                 /* Hintergrund für bessere Lesbarkeit */
                 DrawRectangle(px - 45, py - 5, 90, 28, (Color){0, 0, 0, 180});
@@ -1269,7 +1565,7 @@ void render_frame(Game *game)
         draw_text_centered("Druecke R fuer neues Spiel", WINDOW_HEIGHT/2 + 60, 24, (Color){180, 180, 180, 255});
 
         /* Konfetti über dem Banner noch einmal zeichnen, damit es davor fällt */
-        draw_particles(game->particles, game->camera.x, game->camera.y);
+        draw_particles(game->particles);
     }
     else if (!game->player.alive)
     {
@@ -1328,6 +1624,16 @@ void render_frame(Game *game)
         int kills_x = WINDOW_WIDTH - 20 - text_w;
         draw_text(kills_text, kills_x, WINDOW_HEIGHT - 42, 32, (Color){255, 120, 120, 255});
         draw_icon(&ICON_SKULL, kills_x - 48, icon_y);
+    }
+
+    /* 4b. Listen-Overlay (Taste L) */
+    if (show_list_overlay)
+    {
+        draw_list_overlay(game);
+    }
+    else
+    {
+        last_entity_count = -1;  /* beim Einschalten neu zählen */
     }
 
     /* 5. Dialog-Box (über allem) */
@@ -1457,6 +1763,12 @@ Input get_input(void)
     {
         debug_collision = !debug_collision;
         printf("Debug Collision: %s\n", debug_collision ? "AN" : "AUS");
+    }
+
+    /* Listen-Overlay mit L-Taste */
+    if (IsKeyPressed(KEY_L))
+    {
+        show_list_overlay = !show_list_overlay;
     }
 
     /* Bewegungs-Cooldown aktualisieren */

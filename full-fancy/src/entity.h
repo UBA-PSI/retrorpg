@@ -101,6 +101,10 @@ struct Entity {
     /* Gegner-KI (nur fuer ENTITY_ENEMY, sonst NULL) */
     Behavior behavior;          /* Pointer auf die Verhaltens-Funktion */
     int patrol_dx;              /* Laufrichtung beim Patrouillieren: +1 oder -1 */
+
+    /* Nur fürs Zeichnen (weiche Bewegung, siehe render_raylib.c).
+     * Die Spiellogik benutzt ausschließlich x und y. */
+    float draw_x, draw_y;
 };
 
 /*

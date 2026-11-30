@@ -21,6 +21,7 @@
  *   - R: Neustarten (bei Game Over oder Sieg)
  *   - F: Vollbild, M: Musik an/aus
  *   - C: Debug-Ansicht (Kollisionen, Koordinaten, FPS)
+ *   - L: Listen-Overlay (zeigt die Entity-Liste als Kette von Nodes)
  *   - Q oder ESC: Beenden
  *
  * - Diese Version zeigt hübsche Sprites (falls vorhanden)

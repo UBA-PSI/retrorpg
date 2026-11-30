@@ -96,6 +96,10 @@ Entity* create_entity(int x, int y, EntityType type, const char *sprite)
     e->behavior = NULL;
     e->patrol_dx = 1;
 
+    /* Zeichen-Position startet auf der echten Position */
+    e->draw_x = x;
+    e->draw_y = y;
+
     return e;
 }
 
