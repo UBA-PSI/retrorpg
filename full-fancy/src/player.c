@@ -39,6 +39,7 @@ void player_init(Player *player, int start_x, int start_y)
     player->alive = true;       /* Spieler startet lebendig */
     player->inventory = NULL;   /* Leeres Inventory */
     player->kills = 0;          /* Noch keine Monster besiegt */
+    player->attack_timer = 0;   /* Kein Schwerthieb im Gange */
 }
 
 /*

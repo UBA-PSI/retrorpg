@@ -32,6 +32,7 @@
 extern bool load_entities(Node **entities, const char *filename);
 extern void free_entity(void *entity);
 extern void check_player_collision(Player *player, Node **entities, Node **particles);
+extern void player_attack(Player *player, Map *map, Node **entities, Node **particles);
 extern void quest_init(Node *entities);
 extern void dialog_init(void);
 extern void dialog_update(void);
@@ -172,6 +173,12 @@ void game_update(Game *game, Input input)
         return;
     }
 
+    /* Laufender Schwerthieb: Timer runterzählen */
+    if (game->player.attack_timer > 0)
+    {
+        game->player.attack_timer--;
+    }
+
     int dx = 0, dy = 0;
 
     if (input.up)         dy = -1;
@@ -226,6 +233,8 @@ void game_update(Game *game, Input input)
             case DIR_RIGHT: target_x++; break;
         }
 
+        /* Steht vor dem Spieler ein NPC? Dann sprechen ... */
+        bool talked = false;
         Node *curr = game->entities;
         while (curr != NULL)
         {
@@ -233,9 +242,16 @@ void game_update(Game *game, Input input)
             if (e->type == ENTITY_NPC && e->x == target_x && e->y == target_y)
             {
                 dialog_interact_npc(e, &game->player);
+                talked = true;
                 break;
             }
             curr = curr->next;
+        }
+
+        /* ... sonst mit dem Schwert zuschlagen (siehe interaction.c) */
+        if (!talked)
+        {
+            player_attack(&game->player, &game->map, &game->entities, &game->particles);
         }
     }
 }

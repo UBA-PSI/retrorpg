@@ -258,6 +258,15 @@ void update_enemies(Node *entities, Map *map, int player_x, int player_y)
     {
         Entity *e = (Entity *)curr->data;
 
+        /* Getroffene Gegner sind kurz benommen: Timer runterzählen,
+         * und solange er läuft, bewegen sie sich nicht */
+        if (e->hit_timer > 0)
+        {
+            e->hit_timer--;
+            curr = curr->next;
+            continue;
+        }
+
         /* Nur Gegner, und nur wenn sie ein Verhalten haben */
         if (e->type == ENTITY_ENEMY && e->behavior != NULL)
         {

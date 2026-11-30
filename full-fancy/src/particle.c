@@ -110,6 +110,18 @@ void particles_explosion(Node **particles, int tile_x, int tile_y)
     }
 }
 
+void particles_hit(Node **particles, int tile_x, int tile_y)
+{
+    for (int i = 0; i < 14; i++)
+    {
+        /* Schnelle, kurzlebige weiße Funken */
+        spawn(particles, tile_x + 0.5f, tile_y + 0.5f,
+              random_between(-0.15f, 0.15f), random_between(-0.15f, 0.15f),
+              0.0f, random_between(3, 6), 10 + rand() % 8,
+              255, 255, 200);
+    }
+}
+
 void particles_sparkle(Node **particles, int tile_x, int tile_y)
 {
     for (int i = 0; i < 25; i++)

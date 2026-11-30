@@ -19,6 +19,7 @@
 #include <math.h>   /* sinf() für das Schweben der Items */
 
 #include <stdio.h>
+#include <stdlib.h>   /* rand() für das Bildschirmwackeln */
 #include <string.h>
 #include "raylib.h"
 #include "game.h"
@@ -97,6 +98,9 @@ static const Rectangle ICON_SKULL   = { 6 * 32, 131 * 32, 32, 32 };
 
 /** Hearts für Leben-Anzeige */
 static Texture2D tex_hearts;
+
+/** Gezeichnete Frames seit Programmstart (Zeitbasis für Animationen) */
+static int frame_counter = 0;
 
 /** Animation-Timer */
 static int anim_frame = 0;
@@ -224,14 +228,62 @@ static void update_smooth_positions(Game *game)
  *
  * roundf() rundet auf ganze Pixel, sonst flimmert die Pixel-Art.
  */
+/*
+ * Bildschirmwackeln: Bei einem Treffer wird das ganze Bild für ein paar
+ * Frames um einige Pixel zufällig verschoben. shake_timer zählt runter.
+ */
+static int shake_timer = 0;
+static int shake_x = 0;
+static int shake_y = 0;
+
 static int to_screen_x(float tile_x)
 {
-    return (int)roundf((tile_x - view_x) * TILE_SIZE);
+    return (int)roundf((tile_x - view_x) * TILE_SIZE) + shake_x;
 }
 
 static int to_screen_y(float tile_y)
 {
-    return (int)roundf((tile_y - view_y) * TILE_SIZE);
+    return (int)roundf((tile_y - view_y) * TILE_SIZE) + shake_y;
+}
+
+/**
+ * Startet das Wackeln, wenn gerade ein Gegner getroffen wurde, und
+ * berechnet den Versatz für diesen Frame.
+ *
+ * Woher weiß der Renderer von einem Treffer? Ein Gegner, dessen
+ * hit_timer gerade erst gesetzt wurde (Wert 20 bzw. 19), wurde in
+ * diesem Frame getroffen. Ein besiegter Gegner ist schon aus der Liste
+ * verschwunden; dafür steigt player.kills.
+ */
+static void update_shake(Game *game)
+{
+    static int last_kills = 0;
+
+    for (Node *curr = game->entities; curr != NULL; curr = curr->next)
+    {
+        Entity *e = (Entity *)curr->data;
+        if (e->hit_timer >= 19)
+        {
+            shake_timer = 8;
+        }
+    }
+    if (game->player.kills > last_kills)
+    {
+        shake_timer = 12;
+    }
+    last_kills = game->player.kills;
+
+    if (shake_timer > 0)
+    {
+        shake_timer--;
+        shake_x = rand() % 9 - 4;   /* -4 bis +4 Pixel */
+        shake_y = rand() % 9 - 4;
+    }
+    else
+    {
+        shake_x = 0;
+        shake_y = 0;
+    }
 }
 
 /** Ist eine Pixel-Position (zumindest teilweise) auf dem Bildschirm? */
@@ -951,6 +1003,51 @@ static void draw_tile_autotile(Map *map, int world_x, int world_y, int screen_x,
     draw_tile(tile, screen_x, screen_y);
 }
 
+/** Dauer eines Schwerthiebs in Frames (gleicher Wert wie in interaction.c) */
+#define SWING_FRAMES 16
+
+/**
+ * Zeichnet das Schwert während eines Hiebs als Bogen vor dem Spieler.
+ *
+ * attack_timer zählt von SWING_FRAMES auf 0 herunter. Daraus wird der
+ * Fortschritt des Schwungs berechnet (0.0 = Anfang, 1.0 = Ende):
+ *
+ *   progress = 1 - attack_timer / SWING_FRAMES
+ *
+ * Im Tileset zeigt die Klinge nach UNTEN, der Griff ist oben.
+ * Das Sprite wird um den Griff gedreht, der in der Mitte des Spielers liegt.
+ * raylib dreht im Uhrzeigersinn, also zeigt die Klinge bei
+ *   0 Grad nach unten, 90 nach links, 180 nach oben, 270 nach rechts.
+ * Der Winkel läuft von (Blickrichtung - 60) bis (Blickrichtung + 60) Grad.
+ */
+static void draw_sword_swing(Player *player, int px, int py)
+{
+    if (player->attack_timer <= 0 || tex_tileset.id == 0)
+    {
+        return;
+    }
+
+    /* Blickrichtung als Winkel (Richtung, in die die Klinge zeigen soll) */
+    float base_angle = 0;
+    switch (player->facing)
+    {
+        case DIR_DOWN:  base_angle = 0;   break;
+        case DIR_LEFT:  base_angle = 90;  break;
+        case DIR_UP:    base_angle = 180; break;
+        case DIR_RIGHT: base_angle = 270; break;
+    }
+
+    float progress = 1.0f - (float)player->attack_timer / SWING_FRAMES;
+    float angle = base_angle - 60 + 120 * progress;
+
+    /* Etwas größer als eine Kachel, damit der Schwung gut zu sehen ist.
+     * Drehpunkt ist der Griff (oben in der Mitte des Sprites). */
+    float size = TILE_SIZE * 1.3f;
+    Rectangle dest = { px + TILE_SIZE / 2, py + TILE_SIZE / 2, size, size };
+    Vector2 origin = { size / 2, 6 };
+    DrawTexturePro(tex_tileset, ICON_SWORD, dest, origin, angle, WHITE);
+}
+
 /**
  * Zeichnet den Spieler an der angegebenen Pixel-Position.
  *
@@ -975,6 +1072,12 @@ static void draw_player(Player *player, int px, int py)
         return;
     }
 
+    /* Schwerthieb hinter der Figur zeichnen, wenn nach oben geschlagen wird */
+    if (player->facing == DIR_UP)
+    {
+        draw_sword_swing(player, px, py);
+    }
+
     if (tex_player_sheet.id != 0)
     {
         /* Animation nur wenn Spieler sich bewegt, sonst Idle (Frame 1 = Mitte) */
@@ -986,6 +1089,12 @@ static void draw_player(Player *player, int px, int py)
     else
     {
         draw_fallback_player(px, py, player->facing, player->has_sword);
+    }
+
+    /* In alle anderen Richtungen liegt der Schwung VOR der Figur */
+    if (player->facing != DIR_UP)
+    {
+        draw_sword_swing(player, px, py);
     }
 }
 
@@ -1056,17 +1165,26 @@ static void draw_entity(Entity *entity, int px, int py)
         /* NPCs: Idle-Frame (Mitte = 1), Gegner: animiert */
         int frame = (entity->type == ENTITY_NPC) ? 1 : anim_frame;
         Rectangle src = get_char_sprite_rect(DIR_DOWN, frame);
-        DrawTexturePro(*sheet, src, dest, (Vector2){0, 0}, 0, WHITE);
+
+        /* Getroffen? Dann rot blinken: alle 3 Frames umschalten */
+        Color tint = WHITE;
+        if (entity->hit_timer > 0 && (entity->hit_timer / 3) % 2 == 0)
+        {
+            tint = (Color){255, 60, 60, 255};
+        }
+        DrawTexturePro(*sheet, src, dest, (Vector2){0, 0}, 0, tint);
     }
     else if (item_rect != NULL && tex_tileset.id != 0)
     {
         /*
          * Item aus Tileset, das sanft auf und ab schwebt.
          *
-         * sinf() pendelt zwischen -1 und +1. GetTime() sind die Sekunden
-         * seit Programmstart. Mal 4 Pixel ergibt ein Schweben von +-4 Pixeln.
+         * sinf() pendelt zwischen -1 und +1. frame_counter / 60.0 sind die
+         * Sekunden seit Spielstart (bei 60 Frames pro Sekunde).
+         * Mal 4 Pixel ergibt ein Schweben von +-4 Pixeln.
          */
-        float bob = sinf((float)GetTime() * 3.0f) * 4.0f;
+        float seconds = frame_counter / 60.0f;
+        float bob = sinf(seconds * 3.0f) * 4.0f;
 
         /* Schatten am Boden (wird kleiner, wenn das Item höher schwebt) */
         DrawEllipse(px + TILE_SIZE / 2, py + TILE_SIZE - 6,
@@ -1396,7 +1514,8 @@ void render_frame(Game *game)
     audio_update();
 #endif
 
-    /* Animation-Timer updaten */
+    /* Zeitbasis und Animation-Timer updaten */
+    frame_counter++;
     anim_counter++;
     if (anim_counter >= 15)  /* Alle 15 Frames (~4 FPS bei 60 FPS) */
     {
@@ -1415,6 +1534,7 @@ void render_frame(Game *game)
 
     /* Weiche Bewegung: gezeichnete Positionen ein Stück nachziehen */
     update_smooth_positions(game);
+    update_shake(game);
 
     /* In RenderTexture zeichnen (fixe Auflösung) */
     BeginTextureMode(render_target);

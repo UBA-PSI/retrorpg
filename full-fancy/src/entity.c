@@ -96,6 +96,10 @@ Entity* create_entity(int x, int y, EntityType type, const char *sprite)
     e->behavior = NULL;
     e->patrol_dx = 1;
 
+    /* Kampf: Gegner halten zwei Schwerthiebe aus */
+    e->hp = (type == ENTITY_ENEMY) ? 2 : 1;
+    e->hit_timer = 0;
+
     /* Zeichen-Position startet auf der echten Position */
     e->draw_x = x;
     e->draw_y = y;

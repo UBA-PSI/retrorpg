@@ -102,6 +102,10 @@ struct Entity {
     Behavior behavior;          /* Pointer auf die Verhaltens-Funktion */
     int patrol_dx;              /* Laufrichtung beim Patrouillieren: +1 oder -1 */
 
+    /* Kampf (nur für Gegner) */
+    int hp;                     /* Lebenspunkte: bei 0 ist der Gegner besiegt */
+    int hit_timer;              /* > 0 nach einem Treffer: blinkt und ist benommen */
+
     /* Nur fürs Zeichnen (weiche Bewegung, siehe render_raylib.c).
      * Die Spiellogik benutzt ausschließlich x und y. */
     float draw_x, draw_y;

@@ -162,3 +162,80 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
             break;
     }
 }
+
+/* ============================================================================
+ * SCHWERTHIEB
+ * ============================================================================ */
+
+/** Wie lange ein Schwerthieb dauert (Frames) */
+#define ATTACK_DURATION 16
+
+/** Wie lange ein getroffener Gegner blinkt und benommen ist (Frames) */
+#define HIT_STUN_DURATION 20
+
+/**
+ * Der Spieler schlägt mit dem Schwert auf das Feld VOR sich.
+ *
+ * ABLAUF:
+ * 1. Ohne Schwert, oder wenn gerade schon ein Hieb läuft: nichts tun
+ * 2. attack_timer setzen (der Renderer zeichnet daraus den Schwung)
+ * 3. Steht auf dem Feld vor dem Spieler ein Gegner?
+ *    - hp um 1 verringern, Gegner blinkt (hit_timer)
+ *    - Rückstoß: ein Feld weiter weg, falls dort frei ist
+ *    - hp == 0: Gegner aus der Liste entfernen und freigeben
+ *
+ * @param player Der Spieler
+ * @param map Die Map (für den Rückstoß: ist das Feld frei?)
+ * @param entities Pointer auf den Listenhead (kann sich ändern!)
+ * @param particles Pointer auf den Partikel-Listenhead
+ */
+void player_attack(Player *player, Map *map, Node **entities, Node **particles)
+{
+    if (!player->has_sword || player->attack_timer > 0)
+    {
+        return;
+    }
+
+    player->attack_timer = ATTACK_DURATION;
+
+    /* Richtung, in die der Spieler schaut, als Schritt (dx, dy) */
+    int dx = 0, dy = 0;
+    switch (player->facing)
+    {
+        case DIR_UP:    dy = -1; break;
+        case DIR_DOWN:  dy = 1;  break;
+        case DIR_LEFT:  dx = -1; break;
+        case DIR_RIGHT: dx = 1;  break;
+    }
+
+    Entity *e = find_entity_at(*entities, player->x + dx, player->y + dy);
+    if (e == NULL || e->type != ENTITY_ENEMY)
+    {
+        return;  /* Ins Leere geschlagen */
+    }
+
+    /* Treffer! */
+    e->hp--;
+    e->hit_timer = HIT_STUN_DURATION;
+    particles_hit(particles, e->x, e->y);
+    audio_play_sfx("hit");
+
+    /* Rückstoß: ein Feld in Schlagrichtung, wenn dort keine Wand ist */
+    if (!map_is_solid(map, e->x + dx, e->y + dy))
+    {
+        e->x += dx;
+        e->y += dy;
+    }
+
+    /* Keine Lebenspunkte mehr: besiegt */
+    if (e->hp <= 0)
+    {
+        audio_play_sfx("enemy_die");
+        particles_explosion(particles, e->x, e->y);
+        player->kills++;
+
+        /* Wie beim Einsammeln: erst aus der Liste, dann freigeben */
+        delete_from_list(entities, e);
+        free_entity(e);
+    }
+}

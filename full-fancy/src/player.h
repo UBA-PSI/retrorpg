@@ -63,6 +63,7 @@ typedef struct {
     bool alive;         /**< Lebt der Spieler noch? */
     struct Node *inventory;  /**< Inventory als LinkedList (Item-Namen) */
     int kills;          /**< Anzahl besiegter Monster */
+    int attack_timer;   /**< > 0 während eines Schwerthiebs (zählt Frames runter) */
 } Player;
 
 /*

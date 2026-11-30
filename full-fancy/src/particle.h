@@ -67,6 +67,9 @@ void particles_dust(Node **particles, int tile_x, int tile_y);
 /** Funkenregen, wenn ein Gegner besiegt wird */
 void particles_explosion(Node **particles, int tile_x, int tile_y);
 
+/** Kurzer heller Funkenschlag, wenn das Schwert einen Gegner trifft */
+void particles_hit(Node **particles, int tile_x, int tile_y);
+
 /** Goldenes Glitzern, wenn ein Item aufgehoben wird */
 void particles_sparkle(Node **particles, int tile_x, int tile_y);
 

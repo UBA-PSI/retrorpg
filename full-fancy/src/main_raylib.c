@@ -17,7 +17,8 @@
  *
  * STEUERUNG:
  *   - WASD oder Pfeiltasten: Bewegen
- *   - SPACE/Enter: Mit NPC sprechen, Dialog schliessen
+ *   - SPACE/Enter: Mit NPC sprechen, Dialog schliessen,
+ *                  mit Schwert: zuschlagen (Gegner brauchen 2 Treffer)
  *   - R: Neustarten (bei Game Over oder Sieg)
  *   - F: Vollbild, M: Musik an/aus
  *   - C: Debug-Ansicht (Kollisionen, Koordinaten, FPS)
