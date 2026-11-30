@@ -895,9 +895,11 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
             return;
 
         case TILE_FLOWER:
-            /* Blumenwiese (Gras + Blumen) */
-            if (tex_flower.id != 0)
-                DrawTexturePro(tex_flower, (Rectangle){0, 128, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
+            /* Blumenwiese: Gras + rosa Blumen (Zeile 6 im Tileset: y = 6 * 32 = 192) */
+            if (tex_grass.id != 0)
+                DrawTexturePro(tex_grass, grass_src, dest, (Vector2){0, 0}, 0, WHITE);
+            if (tex_tileset.id != 0)
+                DrawTexturePro(tex_tileset, (Rectangle){160, 192, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
             else
                 draw_fallback_tile(px, py, (Color){255, 182, 193, 255});
             return;
@@ -923,9 +925,9 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
             return;
 
         case TILE_BRIDGE:
-            /* Holzbrücke */
+            /* Holzbrücke (Holzplanken, Zeile 28 im Tileset: y = 28 * 32 = 896) */
             if (tex_tileset.id != 0)
-                DrawTexturePro(tex_tileset, (Rectangle){64, 96, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
+                DrawTexturePro(tex_tileset, (Rectangle){0, 896, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
             else
                 draw_fallback_tile(px, py, (Color){139, 90, 43, 255});
             return;
