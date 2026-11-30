@@ -118,7 +118,7 @@ Fix: `-sSTACK_SIZE=2MB` (Faktor 4 über dem gemessenen Minimum) und `-sALLOW_MEM
 
 - **Getestet** in `ubuntu:26.04` (arm64, Docker Desktop) als root mit `apt-get install clang`: Skript läuft durch, `pkg-config --modversion raylib` = 6.2, `make raylib` in `full-fancy/` baut das Spiel ohne Warnungen.
 - **Ungetestet**: im echten Image `ghcr.io/inf-zone/codespace` (x86_64, Benutzer ohne root, `sudo`), Start des Fensters unter Xvfb/noVNC, Windows/WSL.
-- noVNC überträgt keinen Ton. Ton im Container: `make web && make serve` und den weitergeleiteten Port im Browser des eigenen Rechners öffnen (setzt emscripten und eine Web-raylib im Image voraus; Vorschlag in `retrorpg-walkthrough/vorschlag-devcontainer-ton.md` im Materialrepo).
+- noVNC überträgt keinen Ton. Ton im Container: `tools/web/build-all.sh --out full-fancy/web-dist`, dann `make serve` und im Browser des eigenen Rechners über den weitergeleiteten Port die Testseite `shell-test.html` öffnen (`make web && make serve` allein zeigt nur eine Verzeichnisliste, es fehlt eine `index.html`; setzt emscripten und eine Web-raylib im Image voraus, ungetestet; Vorschlag in `retrorpg-walkthrough/vorschlag-devcontainer-ton.md` im Materialrepo).
 
 ## 10. Tests, die gelaufen sind
 

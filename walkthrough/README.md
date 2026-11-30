@@ -39,8 +39,11 @@ make raylib KARTE=ascii            # kleine Textkarte (Kapitel 2)
 ```
 
 Im Kurs-Container gibt es kein raylib im Image: `tools/install-raylib-linux.sh` baut es aus den
-Quellen. Das Fenster erscheint über noVNC, **ohne Ton**. Für Ton: `make web && make serve` (braucht
-emscripten, siehe `BEFUNDE.md`) und den weitergeleiteten Port 8080 im Browser öffnen.
+Quellen. Das Fenster erscheint über noVNC, **ohne Ton**. Für Ton gibt es im Container noch keinen fertigen Weg:
+`tools/web/build-all.sh --out full-fancy/web-dist` (braucht emscripten, siehe `BEFUNDE.md`), dann `make serve` in
+`full-fancy/` und im Browser des eigenen Rechners über den weitergeleiteten Port 8080 die interne Testseite
+`http://localhost:8080/shell-test.html?v=original` öffnen. Das ist ungetestet; `make web && make serve` allein zeigt nur eine
+Verzeichnisliste, weil keine `index.html` dabei ist.
 
 ## Aufgaben je Kapitel
 
