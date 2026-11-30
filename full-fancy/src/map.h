@@ -61,6 +61,7 @@
  * - TILE_DOOR: Begehbare Tür (Zeichen 'D')
  * - TILE_FENCE: Blockierender Zaun (Zeichen '|')
  */
+/* WALK-BEGIN: tiletype-enum */
 typedef enum {
     TILE_GRASS,      /**< Begehbares Gras '.' */
     TILE_WALL,       /**< Steinmauer '#' (blockiert) */
@@ -78,6 +79,7 @@ typedef enum {
     TILE_FENCE,      /**< Holzzaun '|' (blockiert) */
     TILE_COUNT       /**< Anzahl der Tile-Typen */
 } TileType;
+/* WALK-END: tiletype-enum */
 
 /*
  * =============================================================================
@@ -125,6 +127,7 @@ typedef struct {
  * Das ist einfacher als dynamische Allokation und ausreichend für unsere Zwecke.
  * In einem "echten" Spiel würde man das Array dynamisch allokieren.
  */
+/* WALK-BEGIN: map-struct */
 typedef struct {
     /* Basis-Format (ASCII Maps) */
     TileType tiles[MAX_MAP_HEIGHT][MAX_MAP_WIDTH];  /**< 2D-Array aller Tiles */
@@ -142,6 +145,7 @@ typedef struct {
     MapLayer layers[MAX_LAYERS];          /**< Render-Layer */
     int layer_count;                      /**< Anzahl geladener Layer */
 } Map;
+/* WALK-END: map-struct */
 
 /*
  * =============================================================================

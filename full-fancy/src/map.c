@@ -32,6 +32,7 @@
  */
 static TileType char_to_tile(char c)
 {
+    /* WALK-BEGIN: char-to-tile */
     switch (c)
     {
         case '.':
@@ -79,6 +80,7 @@ static TileType char_to_tile(char c)
             /* Unbekannte Zeichen werden zu Wand (sicher) */
             return TILE_WALL;
     }
+    /* WALK-END: char-to-tile */
 }
 
 /*
@@ -411,6 +413,7 @@ bool map_load(Map *map, const char *filename)
 
     int row = 0;
 
+    /* WALK-BEGIN: map-load-ascii */
     /* Zeile für Zeile lesen */
     while (fgets(line, sizeof(line), file) != NULL && row < MAX_MAP_HEIGHT)
     {
@@ -467,6 +470,7 @@ bool map_load(Map *map, const char *filename)
 
         row++;
     }
+    /* WALK-END: map-load-ascii */
 
     map->height = row;
 
@@ -509,6 +513,7 @@ bool map_is_solid(Map *map, int x, int y)
         return map->collision[y * map->width + x];
     }
 
+    /* WALK-BEGIN: map-is-solid */
     /* ASCII Format: Tile-Typ prüfen */
     TileType tile = map->tiles[y][x];
 
@@ -526,6 +531,7 @@ bool map_is_solid(Map *map, int x, int y)
         default:
             return true;   /* Alle anderen blockieren */
     }
+    /* WALK-END: map-is-solid */
 }
 
 /**

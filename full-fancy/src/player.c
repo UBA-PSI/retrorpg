@@ -61,6 +61,7 @@ void player_init(Player *player, int start_x, int start_y)
  * die Bewegung durch ein Hindernis blockiert wird.
  * Das ist das klassische Retro-RPG-Verhalten.
  */
+/* WALK-BEGIN: player-move */
 void player_move(Player *player, Map *map, int dx, int dy)
 {
     /*
@@ -116,3 +117,4 @@ void player_move(Player *player, Map *map, int dx, int dy)
      * (ausser der Blickrichtungs-Aenderung).
      */
 }
+/* WALK-END: player-move */

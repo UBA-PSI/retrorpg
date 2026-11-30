@@ -14,6 +14,7 @@
 
 #include <stdbool.h>
 
+/* WALK-BEGIN: audio-api */
 /**
  * @brief Initialisiert das Audio-System
  *
@@ -95,5 +96,6 @@ void audio_set_enabled(bool enabled);
  * @return true wenn Audio aktiviert ist
  */
 bool audio_is_enabled(void);
+/* WALK-END: audio-api */
 
 #endif /* AUDIO_H */

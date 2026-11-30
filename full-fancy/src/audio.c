@@ -24,12 +24,30 @@
 #include <time.h>
 
 /* Pfade zu den Audio-Dateien */
+#ifdef PLATFORM_WEB
+/* Web-Build: nur die benutzten Dateien als OGG, siehe audio/web/LIZENZEN.md */
+#define AUDIO_PATH "../audio/web/"
+#define MUSIC_PATH AUDIO_PATH
+#define MUSIC_PATH_VICTORY AUDIO_PATH
+#define SFX_BATTLE_PATH AUDIO_PATH
+#define SFX_INVENTORY_PATH AUDIO_PATH
+#define SFX_FOOTSTEPS_PATH AUDIO_PATH "step/"
+#define SFX_EXT ".ogg"
+#define MUSIC_FILE_OVERWORLD "overworld.ogg"
+#define MUSIC_FILE_BATTLE "overworld.ogg"  /* im Web: derselbe Loop */
+#define MUSIC_FILE_VICTORY "victory.ogg"
+#else
 #define AUDIO_PATH "../audio/"
 #define MUSIC_PATH AUDIO_PATH "Legends Retro Loops by Josh James Lin CC BY 4.0/normal/"
 #define MUSIC_PATH_VICTORY AUDIO_PATH "Legends Retro Loops by Josh James Lin CC BY 4.0/with-enemy/"
 #define SFX_BATTLE_PATH AUDIO_PATH "RPG Sound Pack/battle/"
 #define SFX_INVENTORY_PATH AUDIO_PATH "RPG Sound Pack/inventory/"
 #define SFX_FOOTSTEPS_PATH AUDIO_PATH "footsteps-ogg-cc0/grass/"
+#define SFX_EXT ".wav"
+#define MUSIC_FILE_OVERWORLD "New Beginnings 92 BPM Loop.wav"
+#define MUSIC_FILE_BATTLE "Silver Creek 117 BPM Loop.wav"
+#define MUSIC_FILE_VICTORY "Legacies 120 BPM Loop.wav"
+#endif
 
 /*
  * =============================================================================
@@ -114,10 +132,10 @@ void audio_init(void)
     printf("Audio: Lade Sound-Effekte...\n");
 
     /* Pickup Sound (Münze/Item) */
-    sfx_pickup = load_sound_safe(SFX_INVENTORY_PATH "coin.wav");
+    sfx_pickup = load_sound_safe(SFX_INVENTORY_PATH "coin" SFX_EXT);
 
     /* Hit Sound (Schwert) */
-    sfx_hit = load_sound_safe(SFX_BATTLE_PATH "swing.wav");
+    sfx_hit = load_sound_safe(SFX_BATTLE_PATH "swing" SFX_EXT);
 
     /* Schritt-Sounds (alle laden für maximale Variation) */
     for (int i = 0; i < NUM_STEP_SOUNDS; i++)
@@ -128,10 +146,10 @@ void audio_init(void)
     }
 
     /* Enemy Death (magischer Sound) */
-    sfx_enemy_die = load_sound_safe(SFX_BATTLE_PATH "magic1.wav");
+    sfx_enemy_die = load_sound_safe(SFX_BATTLE_PATH "magic1" SFX_EXT);
 
     /* Player Death (Schwert-Klang) */
-    sfx_player_die = load_sound_safe(SFX_BATTLE_PATH "sword-unsheathe.wav");
+    sfx_player_die = load_sound_safe(SFX_BATTLE_PATH "sword-unsheathe" SFX_EXT);
 
     /* Lautstärken setzen */
     audio_set_sfx_volume(sfx_volume);
@@ -169,12 +187,14 @@ void audio_cleanup(void)
     printf("Audio: Beendet.\n");
 }
 
+/* WALK-BEGIN: audio-update */
 void audio_update(void)
 {
     if (!audio_enabled || !audio_initialized || !music_loaded) return;
 
     UpdateMusicStream(current_music);
 }
+/* WALK-END: audio-update */
 
 void audio_play_music(const char *name)
 {
@@ -193,15 +213,15 @@ void audio_play_music(const char *name)
 
     if (strcmp(name, "overworld") == 0)
     {
-        snprintf(path, sizeof(path), "%s%s", MUSIC_PATH, "New Beginnings 92 BPM Loop.wav");
+        snprintf(path, sizeof(path), "%s%s", MUSIC_PATH, MUSIC_FILE_OVERWORLD);
     }
     else if (strcmp(name, "battle") == 0)
     {
-        snprintf(path, sizeof(path), "%s%s", MUSIC_PATH, "Silver Creek 117 BPM Loop.wav");
+        snprintf(path, sizeof(path), "%s%s", MUSIC_PATH, MUSIC_FILE_BATTLE);
     }
     else if (strcmp(name, "victory") == 0)
     {
-        snprintf(path, sizeof(path), "%s%s", MUSIC_PATH_VICTORY, "Legacies 120 BPM Loop.wav");
+        snprintf(path, sizeof(path), "%s%s", MUSIC_PATH_VICTORY, MUSIC_FILE_VICTORY);
     }
     else
     {
@@ -215,6 +235,7 @@ void audio_play_music(const char *name)
         return;
     }
 
+    /* WALK-BEGIN: play-music */
     printf("Audio: Lade Musik: %s\n", name);
 
     current_music = LoadMusicStream(path);
@@ -228,6 +249,7 @@ void audio_play_music(const char *name)
     SetMusicVolume(current_music, music_volume);
     PlayMusicStream(current_music);
     music_loaded = true;
+    /* WALK-END: play-music */
 
     printf("Audio: Musik gestartet: %s\n", name);
 }
@@ -251,6 +273,7 @@ void audio_set_music_volume(float vol)
     }
 }
 
+/* WALK-BEGIN: play-sfx */
 void audio_play_sfx(const char *name)
 {
     if (!audio_enabled || !audio_initialized) return;
@@ -304,6 +327,7 @@ void audio_play_sfx(const char *name)
         PlaySound(*s);
     }
 }
+/* WALK-END: play-sfx */
 
 void audio_set_sfx_volume(float vol)
 {

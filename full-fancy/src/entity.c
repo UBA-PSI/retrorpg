@@ -41,6 +41,7 @@
  * @param sprite Name des Sprites (max 31 Zeichen)
  * @return Pointer auf neue Entity, oder NULL bei Fehler
  */
+/* WALK-BEGIN: create-entity */
 Entity* create_entity(int x, int y, EntityType type, const char *sprite)
 {
     /*
@@ -106,6 +107,7 @@ Entity* create_entity(int x, int y, EntityType type, const char *sprite)
 
     return e;
 }
+/* WALK-END: create-entity */
 
 /**
  * Gibt den Speicher einer Entity frei.
@@ -118,6 +120,7 @@ Entity* create_entity(int x, int y, EntityType type, const char *sprite)
  *
  * @param entity Pointer auf die Entity (als void*)
  */
+/* WALK-BEGIN: free-entity */
 void free_entity(void *entity)
 {
     /*
@@ -132,3 +135,4 @@ void free_entity(void *entity)
      */
     free(entity);
 }
+/* WALK-END: free-entity */

@@ -36,10 +36,12 @@
  * Der erste Node wird oft "head" genannt und repräsentiert die Liste.
  */
 
+/* WALK-BEGIN: node-struct */
 typedef struct Node {
     void *data;           /**< Pointer auf die Daten (beliebiger Typ) */
     struct Node *next;    /**< Pointer auf nächsten Node (oder NULL) */
 } Node;
+/* WALK-END: node-struct */
 
 /*
  * ============================================================================

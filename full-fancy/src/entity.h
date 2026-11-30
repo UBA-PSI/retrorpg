@@ -66,9 +66,11 @@ typedef enum {
  * "Es gibt ein struct Entity, Details folgen gleich."
  */
 
+/* WALK-BEGIN: behavior-typedef */
 typedef struct Entity Entity;
 
 typedef void (*Behavior)(Entity *self, Map *map, int player_x, int player_y);
+/* WALK-END: behavior-typedef */
 
 /*
  * ============================================================================
@@ -83,6 +85,7 @@ typedef void (*Behavior)(Entity *self, Map *map, int player_x, int player_y);
  * - Bei Gegnern: ein Verhalten (Funktionspointer, siehe oben)
  */
 
+/* WALK-BEGIN: entity-struct */
 struct Entity {
     int x, y;
     EntityType type;
@@ -110,6 +113,7 @@ struct Entity {
      * Die Spiellogik benutzt ausschließlich x und y. */
     float draw_x, draw_y;
 };
+/* WALK-END: entity-struct */
 
 /*
  * ============================================================================

@@ -97,6 +97,7 @@ bool load_entities(Node **entities, const char *filename)
     char line[256];
 
     /* Zeile für Zeile lesen */
+    /* WALK-BEGIN: load-loop */
     while (fgets(line, sizeof(line), file) != NULL)
     {
         /* Kommentarzeilen überspringen (beginnen mit #) */
@@ -111,6 +112,7 @@ bool load_entities(Node **entities, const char *filename)
             continue;
         }
 
+        /* WALK-BEGIN: parse-line */
         /* Variablen für geparste Werte */
         char type_str[32];
         int x, y;
@@ -136,6 +138,7 @@ bool load_entities(Node **entities, const char *filename)
 
         /* Mindestens die ersten 4 Felder erfolgreich geparst? */
         if (parsed >= 4)
+        /* WALK-END: parse-line */
         {
             /* String in EntityType umwandeln */
             EntityType type = parse_type(type_str);
@@ -178,6 +181,7 @@ bool load_entities(Node **entities, const char *filename)
         }
         /* Zeilen mit weniger als 4 Feldern werden ignoriert */
     }
+    /* WALK-END: load-loop */
 
     /* Datei schließen */
     fclose(file);

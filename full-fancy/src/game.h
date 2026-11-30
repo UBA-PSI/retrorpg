@@ -68,6 +68,7 @@ typedef struct {
  * möglichen Spielereingaben. Die Spiellogik arbeitet nur mit dieser
  * Struktur und ist dadurch Frontend-unabhängig.
  */
+/* WALK-BEGIN: input-struct */
 typedef struct {
     bool up;       /**< Bewegung nach oben (Pfeiltaste/W) */
     bool down;     /**< Bewegung nach unten (Pfeiltaste/S) */
@@ -77,6 +78,7 @@ typedef struct {
     bool quit;     /**< Spiel beenden (Q/Escape) */
     bool restart;  /**< Spiel neustarten (R) - für Game Over */
 } Input;
+/* WALK-END: input-struct */
 
 /*
  * =============================================================================
@@ -97,6 +99,7 @@ typedef struct {
  *
  * Beide Listen benutzen dieselbe generische Liste aus list.h.
  */
+/* WALK-BEGIN: game-struct */
 typedef struct {
     Map map;           /**< Die geladene Spielwelt */
     Player player;     /**< Der Spieler */
@@ -106,6 +109,7 @@ typedef struct {
     bool running;      /**< Spiel läuft noch? */
     bool victory;      /**< Quest erfolgreich abgeschlossen? */
 } Game;
+/* WALK-END: game-struct */
 
 /*
  * =============================================================================
@@ -163,6 +167,7 @@ void camera_center_on(GameCamera *cam, Player *player, Map *map);
  * Sie sind in render_raylib.c bzw. render_ascii.c definiert.
  */
 
+/* WALK-BEGIN: render-interface */
 /**
  * @brief Initialisiert das Rendering-System
  *
@@ -196,5 +201,6 @@ void render_cleanup(void);
  * @return Input-Struktur mit allen gedrückten Tasten
  */
 Input get_input(void);
+/* WALK-END: render-interface */
 
 #endif /* GAME_H */

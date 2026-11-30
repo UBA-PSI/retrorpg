@@ -35,6 +35,7 @@
  *
  *   Schritt 4:    *list -> new_node -> [A] -> [B] -> NULL
  */
+/* WALK-BEGIN: add-to-list */
 void add_to_list(Node **list, void *data)
 {
     /* Neuen Node auf dem Heap erstellen */
@@ -64,6 +65,7 @@ void add_to_list(Node **list, void *data)
      */
     *list = new_node;
 }
+/* WALK-END: add-to-list */
 
 /**
  * Löscht ein Element aus der Liste (basierend auf Daten-Pointer).
@@ -87,6 +89,7 @@ void add_to_list(Node **list, void *data)
  *       - return
  *    b) prev = curr, curr = curr->next
  */
+/* WALK-BEGIN: delete-from-list */
 void delete_from_list(Node **list, void *target)
 {
     /* prev zeigt auf den vorherigen Node (NULL am Anfang) */
@@ -138,6 +141,7 @@ void delete_from_list(Node **list, void *target)
 
     /* Element nicht gefunden - nichts zu tun */
 }
+/* WALK-END: delete-from-list */
 
 /**
  * Gibt die gesamte Liste frei (nur die Nodes, NICHT die Daten!).
@@ -162,6 +166,7 @@ void delete_from_list(Node **list, void *target)
  *       curr = next;              // Weiter mit gemerkem next
  *   }
  */
+/* WALK-BEGIN: free-list */
 void free_list(Node **list)
 {
     Node *curr = *list;
@@ -181,3 +186,4 @@ void free_list(Node **list)
     /* Liste ist jetzt leer */
     *list = NULL;
 }
+/* WALK-END: free-list */

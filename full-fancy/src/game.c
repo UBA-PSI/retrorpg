@@ -21,9 +21,15 @@
  * KONFIGURATION
  * ============================================================================ */
 
-/* Pfad zur Map-Datei */
+/* WALK-BEGIN: map-path */
+/* Pfad zur Map-Datei (per -DMAP_PATH='"..."' beim Compilieren ueberschreibbar) */
+#ifndef MAP_PATH
 #define MAP_PATH "../assets/maps/samplemap.emap"
+#endif
+#ifndef ENTITIES_PATH
 #define ENTITIES_PATH "data/entities.txt"
+#endif
+/* WALK-END: map-path */
 
 /* ============================================================================
  * FORWARD-DEKLARATIONEN
@@ -39,6 +45,7 @@ extern void dialog_update(void);
 extern bool dialog_interact_npc(Entity *npc, Player *player);
 extern void audio_play_music(const char *name);
 
+/* WALK-BEGIN: is-npc-at */
 /**
  * Prueft ob ein NPC an der Position steht (blockiert Bewegung).
  */
@@ -56,6 +63,7 @@ static bool is_npc_at(Node *entities, int x, int y)
     }
     return false;
 }
+/* WALK-END: is-npc-at */
 
 /* ============================================================================
  * KAMERA-FUNKTIONEN
@@ -93,6 +101,7 @@ void camera_center_on(GameCamera *cam, Player *player, Map *map)
 
 bool game_init(Game *game)
 {
+    /* WALK-BEGIN: game-init-load */
     if (!map_load(&game->map, MAP_PATH))
     {
         fprintf(stderr, "Fehler: Konnte Map nicht laden: %s\n", MAP_PATH);
@@ -115,6 +124,7 @@ bool game_init(Game *game)
     {
         printf("Hinweis: Keine Entities geladen\n");
     }
+    /* WALK-END: game-init-load */
 
     quest_init(game->entities);
     dialog_init();
@@ -179,6 +189,7 @@ void game_update(Game *game, Input input)
         game->player.attack_timer--;
     }
 
+    /* WALK-BEGIN: game-update-move */
     int dx = 0, dy = 0;
 
     if (input.up)         dy = -1;
@@ -216,6 +227,7 @@ void game_update(Game *game, Input input)
         camera_center_on(&game->camera, &game->player, &game->map);
         check_player_collision(&game->player, &game->entities, &game->particles);
     }
+    /* WALK-END: game-update-move */
 
     update_enemies(game->entities, &game->map, game->player.x, game->player.y);
     check_player_collision(&game->player, &game->entities, &game->particles);
@@ -260,6 +272,7 @@ void game_update(Game *game, Input input)
  * AUFRAEUMEN
  * ============================================================================ */
 
+/* WALK-BEGIN: game-cleanup */
 void game_cleanup(Game *game)
 {
     Node *curr = game->entities;
@@ -276,3 +289,4 @@ void game_cleanup(Game *game)
 
     printf("Spiel beendet.\n");
 }
+/* WALK-END: game-cleanup */

@@ -202,6 +202,7 @@ void behavior_patrol(Entity *self, Map *map, int player_x, int player_y)
  * Aufruf der Funktion, sondern ihre ADRESSE.
  */
 
+/* WALK-BEGIN: behavior-table */
 typedef struct {
     const char *name;
     Behavior function;
@@ -212,6 +213,7 @@ static const BehaviorEntry behavior_table[] = {
     { "chase",  behavior_chase  },
     { "patrol", behavior_patrol },
 };
+/* WALK-END: behavior-table */
 
 /* Anzahl der Eintraege: Groesse des Arrays / Groesse eines Eintrags */
 #define BEHAVIOR_COUNT (sizeof(behavior_table) / sizeof(behavior_table[0]))

@@ -55,6 +55,7 @@ struct Node;
  * Die Spieler-Struktur enthaelt alle Informationen ueber die
  * spielergesteuerte Figur.
  */
+/* WALK-BEGIN: player-struct */
 typedef struct {
     int x;              /**< X-Position in Tiles (Spalte) */
     int y;              /**< Y-Position in Tiles (Zeile) */
@@ -65,6 +66,7 @@ typedef struct {
     int kills;          /**< Anzahl besiegter Monster */
     int attack_timer;   /**< > 0 während eines Schwerthiebs (zählt Frames runter) */
 } Player;
+/* WALK-END: player-struct */
 
 /*
  * =============================================================================

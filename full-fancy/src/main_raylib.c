@@ -55,6 +55,7 @@ int main(int argc, char *argv[])
      * =========================================================================
      */
 
+    /* WALK-BEGIN: main-init */
     Game game;
 
     /* Spiel initialisieren */
@@ -67,6 +68,7 @@ int main(int argc, char *argv[])
 
     /* Rendering initialisieren (raylib-Fenster öffnen) */
     render_init();
+    /* WALK-END: main-init */
 
     /*
      * =========================================================================
@@ -76,12 +78,14 @@ int main(int argc, char *argv[])
      * raylib verwendet SetTargetFPS(60), daher läuft der Loop
      * automatisch mit ca. 60 FPS.
      */
+    /* WALK-BEGIN: game-loop */
     while (game.running)
     {
         Input input = get_input();
         game_update(&game, input);
         render_frame(&game);
     }
+    /* WALK-END: game-loop */
 
     /*
      * =========================================================================

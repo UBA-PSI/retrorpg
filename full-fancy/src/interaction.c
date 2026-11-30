@@ -87,6 +87,7 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
     /* Aktion basierend auf Entity-Typ */
     switch (e->type)
     {
+        /* WALK-BEGIN: pickup */
         case ENTITY_ITEM:
             /*
              * ITEM einsammeln
@@ -119,6 +120,7 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
             delete_from_list(entities, e);
             free_entity(e);
             break;
+        /* WALK-END: pickup */
 
         case ENTITY_ENEMY:
             /*
@@ -227,6 +229,7 @@ void player_attack(Player *player, Map *map, Node **entities, Node **particles)
         e->y += dy;
     }
 
+    /* WALK-BEGIN: enemy-killed */
     /* Keine Lebenspunkte mehr: besiegt */
     if (e->hp <= 0)
     {
@@ -238,4 +241,5 @@ void player_attack(Player *player, Map *map, Node **entities, Node **particles)
         delete_from_list(entities, e);
         free_entity(e);
     }
+    /* WALK-END: enemy-killed */
 }

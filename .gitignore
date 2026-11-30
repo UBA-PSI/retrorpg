@@ -13,3 +13,6 @@ game_*
 
 # macOS
 .DS_Store
+
+# Web-Build (emscripten)
+web-dist/

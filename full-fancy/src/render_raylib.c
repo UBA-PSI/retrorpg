@@ -677,6 +677,7 @@ static Texture2D load_texture_safe(const char *path)
  * @param frame Animationsframe (0-2)
  * @return Rectangle für DrawTexturePro
  */
+/* WALK-BEGIN: char-sprite-rect */
 static Rectangle get_char_sprite_rect(Direction direction, int frame)
 {
     /* Mapping von Direction zu Zeile im Spritesheet */
@@ -697,6 +698,7 @@ static Rectangle get_char_sprite_rect(Direction direction, int frame)
         CHAR_SPRITE_HEIGHT
     };
 }
+/* WALK-END: char-sprite-rect */
 
 /**
  * Lädt alle benötigten Sprites aus dem gfx/ Verzeichnis.
@@ -840,6 +842,7 @@ static void unload_all_sprites(void)
  * @param screen_x Bildschirm-X (in Tiles)
  * @param screen_y Bildschirm-Y (in Tiles)
  */
+/* WALK-BEGIN: draw-tile */
 static void draw_tile(TileType tile, int screen_x, int screen_y)
 {
     int px = screen_x * TILE_SIZE;
@@ -881,6 +884,7 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
             else
                 draw_fallback_tile(px, py, (Color){0, 100, 0, 255});
             return;
+/* WALK-END: draw-tile */
 
         case TILE_PATH:
             /* Erdweg/Pfad */
@@ -1302,6 +1306,7 @@ static int last_entity_count = -1;
 #define NODE_BOX_H 78
 #define NODE_ARROW_W 22
 
+/* WALK-BEGIN: count-nodes */
 /** Zählt die Nodes einer Liste (ein einfacher Durchlauf) */
 static int count_nodes(Node *list)
 {
@@ -1312,6 +1317,7 @@ static int count_nodes(Node *list)
     }
     return count;
 }
+/* WALK-END: count-nodes */
 
 /** Zeichnet einen Pfeil nach rechts von (x, y) aus, Länge NODE_ARROW_W */
 static void draw_arrow_right(int x, int y, Color color)
@@ -1468,6 +1474,7 @@ static void draw_list_overlay(Game *game)
  */
 void render_init(void)
 {
+    /* WALK-BEGIN: init-window */
     /* Fenster konfigurieren - mit Resize-Möglichkeit */
     SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE);
 
@@ -1489,6 +1496,14 @@ void render_init(void)
     audio_init();
     audio_play_music("overworld");
 #endif
+    /* WALK-END: init-window */
+
+#ifdef PLATFORM_WEB
+    /* Browser: feste Groesse (die Seite skaliert per CSS), ESC beendet nichts */
+    ClearWindowState(FLAG_WINDOW_RESIZABLE);
+    SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    SetExitKey(KEY_NULL);
+#endif
 
     printf("raylib initialisiert: %dx%d Fenster\n", WINDOW_WIDTH, WINDOW_HEIGHT);
     printf("Druecke F fuer Vollbild-Modus, M fuer Musik an/aus\n");
@@ -1507,12 +1522,14 @@ void render_init(void)
  * 7. Dialog-Box (über allem)
  * 8. EndDrawing()
  */
+/* WALK-BEGIN: render-frame-audio */
 void render_frame(Game *game)
 {
 #ifdef USE_RAYLIB_AUDIO
     /* Audio-Stream updaten (für Musik) */
     audio_update();
 #endif
+/* WALK-END: render-frame-audio */
 
     /* Zeitbasis und Animation-Timer updaten */
     frame_counter++;
@@ -1542,6 +1559,7 @@ void render_frame(Game *game)
     /* Hintergrund */
     ClearBackground(BLACK);
 
+    /* WALK-BEGIN: render-order */
     /* 1. Map rendern */
     /* Extended Map: Tilesets laden falls noch nicht geschehen */
     if (game->map.extended && !extended_map_loaded)
@@ -1556,6 +1574,7 @@ void render_frame(Game *game)
     }
     else
     {
+        /* WALK-BEGIN: draw-map-loop */
         /* Standard-Rendering mit Autotiling (alte .txt-Maps, ohne weiche Kamera) */
         for (int y = 0; y < SCREEN_TILES_Y; y++)
         {
@@ -1566,8 +1585,10 @@ void render_frame(Game *game)
                 draw_tile_autotile(&game->map, world_x, world_y, x, y);
             }
         }
+        /* WALK-END: draw-map-loop */
     }
 
+    /* WALK-BEGIN: draw-entities-loop */
     /* 2. Entities rendern (an ihrer gezeichneten, weichen Position) */
     Node *curr = game->entities;
     while (curr != NULL)
@@ -1584,9 +1605,11 @@ void render_frame(Game *game)
 
         curr = curr->next;
     }
+    /* WALK-END: draw-entities-loop */
 
     /* 3. Spieler rendern */
     draw_player(&game->player, to_screen_x(player_draw_x), to_screen_y(player_draw_y));
+    /* WALK-END: render-order */
 
     /* 3a. Obere Map-Layer (Baumkronen, Dächer) ÜBER den Figuren */
     if (game->map.extended && extended_map_loaded)
@@ -1698,6 +1721,7 @@ void render_frame(Game *game)
     }
     else
     {
+        /* WALK-BEGIN: hud */
         /* Status-Bar unten (halbtransparenter Hintergrund) */
         DrawRectangle(0, WINDOW_HEIGHT - 55, WINDOW_WIDTH, 55, (Color){0, 0, 0, 150});
 
@@ -1744,6 +1768,7 @@ void render_frame(Game *game)
         int kills_x = WINDOW_WIDTH - 20 - text_w;
         draw_text(kills_text, kills_x, WINDOW_HEIGHT - 42, 32, (Color){255, 120, 120, 255});
         draw_icon(&ICON_SKULL, kills_x - 48, icon_y);
+        /* WALK-END: hud */
     }
 
     /* 4b. Listen-Overlay (Taste L) */
@@ -1836,7 +1861,11 @@ void render_cleanup(void)
 
 /** Bewegungs-Cooldown Counter */
 static int move_cooldown = 0;
+/* WALK-BEGIN: move-delay */
+#ifndef MOVE_DELAY
 #define MOVE_DELAY 8  /* Frames zwischen Bewegungen (bei 60 FPS = ~7.5 Bewegungen/Sek) */
+#endif
+/* WALK-END: move-delay */
 
 /**
  * Liest Eingaben von raylib.
@@ -1854,6 +1883,7 @@ Input get_input(void)
         return input;
     }
 
+#ifndef PLATFORM_WEB  /* im Browser uebernimmt die Seite das Vollbild */
     /* Vollbild umschalten mit F-Taste */
     if (IsKeyPressed(KEY_F))
     {
@@ -1871,6 +1901,7 @@ Input get_input(void)
             ToggleFullscreen();
         }
     }
+#endif /* PLATFORM_WEB */
 
     /* Musik an/aus mit M-Taste */
     if (IsKeyPressed(KEY_M))
@@ -1891,6 +1922,7 @@ Input get_input(void)
         show_list_overlay = !show_list_overlay;
     }
 
+    /* WALK-BEGIN: get-input-move */
     /* Bewegungs-Cooldown aktualisieren */
     if (move_cooldown > 0)
     {
@@ -1927,6 +1959,7 @@ Input get_input(void)
             moved = true;
         }
 
+        /* WALK-BEGIN: step-sound */
         /* Schritt-Sound bei Bewegung */
         if (moved)
         {
@@ -1936,7 +1969,9 @@ Input get_input(void)
             player_is_moving = true;
             player_idle_counter = 10;  /* 10 Frames bewegend bleiben */
         }
+        /* WALK-END: step-sound */
     }
+    /* WALK-END: get-input-move */
 
     /* Idle-Counter runterzählen */
     if (player_idle_counter > 0)
@@ -1963,10 +1998,12 @@ Input get_input(void)
     }
 
     /* Steuerungstasten */
+#ifndef PLATFORM_WEB  /* im Browser gibt es kein "Beenden" */
     if (IsKeyPressed(KEY_Q) || IsKeyPressed(KEY_ESCAPE))
     {
         input.quit = true;
     }
+#endif
     if (IsKeyPressed(KEY_R))
     {
         input.restart = true;
