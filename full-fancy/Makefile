@@ -40,9 +40,9 @@ OUTDIR = .
 #   make raylib EXTRA_DEFS=-DMOVE_DELAY=4
 EXTRA_DEFS ?=
 
-# make raylib KARTE=ascii  -> ASCII-Karte (world_fancy.txt) statt der .emap-Karte
+# make raylib KARTE=ascii  -> ASCII-Karte (walk_karte.txt) statt der .emap-Karte
 ifeq ($(KARTE),ascii)
-KARTE_DEFS = -DMAP_PATH='"../assets/maps/world_fancy.txt"' -DENTITIES_PATH='"data/entities_ascii.txt"'
+KARTE_DEFS = -DMAP_PATH='"../assets/maps/walk_karte.txt"' -DENTITIES_PATH='"data/entities_ascii.txt"'
 endif
 
 # --- Web-Build (emscripten), siehe walkthrough/BEFUNDE.md ---
@@ -106,6 +106,7 @@ web-assets:
 	    $(foreach f,[A]WaterFall_pipo [Base]BaseChip_pipo [A]Grass_pipo [A]Water_pipo [A]Flower_pipo,--preload "gfx/Pipoya RPG Tileset 32x32/SampleMap/$(f).png@/retrorpg/gfx/Pipoya RPG Tileset 32x32/SampleMap/$(f).png") \
 	    $(foreach n,001 003 005 007 009 015 016 020 021,--preload "gfx/PIPOYA FREE RPG Character Sprites NEKONIN/pipo-nekonin$(n).png@/retrorpg/gfx/PIPOYA FREE RPG Character Sprites NEKONIN/pipo-nekonin$(n).png") \
 	    --preload "assets/maps/samplemap.emap@/retrorpg/assets/maps/samplemap.emap" \
+	    --preload "assets/maps/walk_karte.txt@/retrorpg/assets/maps/walk_karte.txt" \
 	    --preload "assets/maps/world_fancy.txt@/retrorpg/assets/maps/world_fancy.txt" \
 	    --preload "full-fancy/data/entities.txt@/retrorpg/full-fancy/data/entities.txt" \
 	    --preload "full-fancy/data/entities_ascii.txt@/retrorpg/full-fancy/data/entities_ascii.txt" \

@@ -1,27 +1,28 @@
 # ============================================================================
-# Entity-Definitionen fuer die ASCII-Karte (assets/maps/world_fancy.txt, 80x48)
+# Entity-Definitionen fuer die ASCII-Karte (assets/maps/walk_karte.txt, 60x36)
 # ============================================================================
 #
 # Format: TYP X Y SPRITE [VERHALTEN]
-# Start des Spielers: S bei (8, 7)
+# VERHALTEN (nur fuer Gegner): wander, chase oder patrol
+# Start des Spielers: das S in der Kartendatei, bei (6, 15)
 #
 # Zum Ausprobieren: make raylib KARTE=ascii   (native)
 #                   Variante "ascii-karte" im Browser-Walkthrough
 # ============================================================================
 
 # --- NPCs (die Quest-Kette ist dieselbe wie auf der grossen Karte) ---
-NPC 10 8 npc1
-NPC 26 9 npc2
-NPC 54 9 npc3
-NPC 5 13 npc4
+NPC 9 15 npc1
+NPC 22 14 npc2
+NPC 50 17 npc3
+NPC 6 7 npc4
 
-# --- Das Schwert: ein paar Schritte links vom Start ---
-ITEM 6 8 sword
+# --- Das Schwert: zwei Schritte links vom Start ---
+ITEM 4 15 sword
 
 # --- Gegner ---
-ENEMY 16 11 slime wander
-ENEMY 30 20 slime wander
-ENEMY 20 16 pumpkin patrol
-ENEMY 40 10 pumpkin patrol
-ENEMY 36 16 bat chase
-ENEMY 48 14 bat chase
+ENEMY 20 12 slime wander
+ENEMY 35 30 slime wander
+ENEMY 15 18 pumpkin patrol
+ENEMY 24 5 pumpkin patrol
+ENEMY 34 14 bat chase
+ENEMY 46 18 bat chase

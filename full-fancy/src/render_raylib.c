@@ -876,11 +876,11 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
             return;
 
         case TILE_TREE:
-            /* Gras-Hintergrund + grüner Busch */
+            /* Gras-Hintergrund + grüner Busch (Zeile 5 im Tileset: y = 5 * 32 = 160) */
             if (tex_grass.id != 0)
                 DrawTexturePro(tex_grass, grass_src, dest, (Vector2){0, 0}, 0, WHITE);
             if (tex_tileset.id != 0)
-                DrawTexturePro(tex_tileset, (Rectangle){64, 0, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
+                DrawTexturePro(tex_tileset, (Rectangle){0, 160, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
             else
                 draw_fallback_tile(px, py, (Color){0, 100, 0, 255});
             return;
@@ -903,11 +903,11 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
             return;
 
         case TILE_BUSH:
-            /* Kleiner Busch auf Gras */
+            /* Kleiner Busch auf Gras (dunkelgruen) */
             if (tex_grass.id != 0)
                 DrawTexturePro(tex_grass, grass_src, dest, (Vector2){0, 0}, 0, WHITE);
             if (tex_tileset.id != 0)
-                DrawTexturePro(tex_tileset, (Rectangle){0, 0, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
+                DrawTexturePro(tex_tileset, (Rectangle){32, 160, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
             else
                 draw_fallback_tile(px, py, (Color){0, 128, 0, 255});
             return;
@@ -917,7 +917,7 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
             if (tex_grass.id != 0)
                 DrawTexturePro(tex_grass, grass_src, dest, (Vector2){0, 0}, 0, WHITE);
             if (tex_tileset.id != 0)
-                DrawTexturePro(tex_tileset, (Rectangle){128, 0, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
+                DrawTexturePro(tex_tileset, (Rectangle){0, 256, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
             else
                 draw_fallback_tile(px, py, (Color){128, 128, 128, 255});
             return;
