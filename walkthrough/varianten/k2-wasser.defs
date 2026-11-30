@@ -1,0 +1,1 @@
+-DMAP_PATH='"../assets/maps/walk_karte.txt"' -DENTITIES_PATH='"data/entities_ascii.txt"'

@@ -1,0 +1,18 @@
+diff --git a/full-fancy/data/entities.txt b/full-fancy/data/entities.txt
+index b0e7567..c632d34 100644
+--- a/full-fancy/data/entities.txt
++++ b/full-fancy/data/entities.txt
+@@ -33,9 +33,12 @@ NPC 4 10 npc4
+ 
+ # --- WICHTIG: Das Schwert! ---
+ # Direkt links vom Start sichtbar
+-ITEM 28 30 sword
++ITEM 29 30 sword
+ 
+ # --- Gegner ---
++# Neu (Kapitel 0): eine Fledermaus in der Naehe des Starts
++ENEMY 35 30 bat chase
++
+ # Spinnen-Daemonen wandern zufaellig herum
+ ENEMY 5 29 slime wander
+ ENEMY 38 40 slime wander

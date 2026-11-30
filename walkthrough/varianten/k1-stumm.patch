@@ -1,0 +1,14 @@
+diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
+index 9ad770b..806f87a 100644
+--- a/full-fancy/src/render_raylib.c
++++ b/full-fancy/src/render_raylib.c
+@@ -1527,7 +1527,8 @@ void render_frame(Game *game)
+ {
+ #ifdef USE_RAYLIB_AUDIO
+     /* Audio-Stream updaten (für Musik) */
+-    audio_update();
++    /* auskommentiert: Variante k1-stumm */
++    // audio_update();
+ #endif
+ /* WALK-END: render-frame-audio */
+ 

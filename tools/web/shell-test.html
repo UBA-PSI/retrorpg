@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>RetroRPG Web-Test (lokal)</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 1rem; background: #1b1b1f; color: #ddd; }
+  #wrap { max-width: 1200px; }
+  canvas { width: 100%; max-width: 1200px; aspect-ratio: 1200 / 864; background: #000; image-rendering: pixelated; display: block; outline: 2px solid #444; }
+  #start { font-size: 1.2rem; padding: .6rem 1.2rem; margin: .5rem 0; }
+  pre { background: #111; padding: .5rem; max-height: 14rem; overflow: auto; white-space: pre-wrap; }
+  .err { color: #f88; }
+</style>
+</head>
+<body>
+<!--
+  Lokale Testseite mit demselben Vertrag wie die Walkthrough-Seite (siehe walkthrough/BEFUNDE.md):
+    - Assets: retrorpg-assets.js/.data  (virtuelles Dateisystem unter /retrorpg/)
+    - Spiel:  retrorpg-<variante>.js/.wasm  (INVOKE_RUN=0, callMain() startet es)
+    - Arbeitsverzeichnis: /retrorpg/full-fancy
+  Aufruf: make web web-assets && make serve, dann
+    http://localhost:8080/shell-test.html?v=original
+    http://localhost:8080/shell-test.html?v=original&datei=full-fancy/data/entities.txt&text=ENEMY%2030%2032%20bat%20chase
+  WICHTIG: Die emscripten-Skripte legen globale Namen wie out, err, Module an;
+  eigener Seitencode darf diese Namen nicht als const/let deklarieren.
+  (shell-test.html muss dazu in web-dist/ liegen; tools/web/build-all.sh kopiert sie.)
+-->
+<div id="wrap">
+  <h1>RetroRPG Web-Test</h1>
+  <button id="start">Klicken zum Spielen</button>
+  <span id="status"></span>
+  <canvas id="canvas" tabindex="0"></canvas>
+  <p>Pfeiltasten/WASD: bewegen, Leertaste: sprechen/zuschlagen, L: Listen-Overlay, M: Ton</p>
+  <pre id="out"></pre>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const variante = q.get('v') || 'original';
+const ausgabe = document.getElementById('out');
+const status = document.getElementById('status');
+function log(text, err) {
+  const s = document.createElement('span');
+  s.textContent = text + '\n';
+  if (err) s.className = 'err';
+  ausgabe.appendChild(s);
+  ausgabe.scrollTop = ausgabe.scrollHeight;
+  (window.wtLog = window.wtLog || []).push((err ? '! ' : '') + text);
+}
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => fail(new Error('Konnte ' + src + ' nicht laden'));
+    document.body.appendChild(s);
+  });
+}
+document.getElementById('start').addEventListener('click', async () => {
+  document.getElementById('start').disabled = true;
+  status.textContent = 'lade ...';
+  window.Module = {
+    canvas: document.getElementById('canvas'),
+    noInitialRun: true,
+    print: (t) => log(t),
+    printErr: (t) => log(t, true),
+    locateFile: (f) => f,
+    onAbort: (w) => { log('ABORT: ' + w, true); status.textContent = 'Fehler'; },
+    onRuntimeInitialized() {
+      const FS = Module.FS;
+      FS.chdir('/retrorpg/full-fancy');
+      // Test: Dateien ueberschreiben, wie es die Walkthrough-Seite aus sessionStorage tut
+      const pfad = q.get('datei');
+      if (pfad) { FS.writeFile('/retrorpg/' + pfad, q.get('text') || ''); log('[test] ueberschrieben: ' + pfad); }
+      Module.callMain([]);
+      document.getElementById('canvas').focus();
+      status.textContent = 'laeuft';
+      window.wtGestartet = true;
+    },
+  };
+  window.addEventListener('error', (e) => log('window.onerror: ' + e.message, true));
+  try {
+    await loadScript('retrorpg-assets.js');
+    await loadScript('retrorpg-' + variante + '.js');
+  } catch (e) { log(String(e), true); }
+});
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement === document.getElementById('canvas') &&
+      ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+});
+</script>
+</body>
+</html>

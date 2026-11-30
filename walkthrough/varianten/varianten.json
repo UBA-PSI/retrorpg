@@ -1,0 +1,136 @@
+{
+  "_hinweis": "Metadaten der Web-Varianten. Wird von tools/web/build-all.sh nach web-dist/varianten.json kopiert (um 'bytes' ergaenzt). Pfade sind relativ zur Repo-Wurzel; im Browser-Dateisystem liegen sie unter /retrorpg/.",
+  "varianten": {
+    "original": {
+      "titel": "Das Spiel, wie es ist",
+      "kurz": "Grosse Karte (60 x 60, .emap), Musik und Schritt-Sounds, MOVE_DELAY 8.",
+      "basis": "original",
+      "karte": {
+        "typ": "emap",
+        "breite": 60,
+        "hoehe": 60,
+        "start": [
+          30,
+          30
+        ]
+      },
+      "dateien": [
+        {
+          "pfad": "full-fancy/data/entities.txt",
+          "art": "entities"
+        }
+      ]
+    },
+    "ascii-karte": {
+      "titel": "Kleine Textkarte (60 x 36)",
+      "kurz": "Die Karte kommt aus assets/maps/walk_karte.txt, ein Zeichen pro Kachel. Karte und Entities sind im Browser editierbar.",
+      "defs": "ascii-karte.defs",
+      "karte": {
+        "typ": "ascii",
+        "breite": 60,
+        "hoehe": 36,
+        "start": [
+          6,
+          15
+        ],
+        "datei": "assets/maps/walk_karte.txt"
+      },
+      "dateien": [
+        {
+          "pfad": "assets/maps/walk_karte.txt",
+          "art": "karte"
+        },
+        {
+          "pfad": "full-fancy/data/entities_ascii.txt",
+          "art": "entities"
+        }
+      ]
+    },
+    "k1-schnell": {
+      "titel": "Schneller laufen (MOVE_DELAY 3)",
+      "kurz": "Eine Zahl geaendert: Der Spieler wartet nur 3 statt 8 Frames zwischen zwei Schritten.",
+      "defs": "k1-schnell.defs",
+      "karte": {
+        "typ": "emap",
+        "breite": 60,
+        "hoehe": 60,
+        "start": [
+          30,
+          30
+        ]
+      },
+      "dateien": [
+        {
+          "pfad": "full-fancy/data/entities.txt",
+          "art": "entities"
+        }
+      ]
+    },
+    "k1-stumm": {
+      "titel": "Ohne audio_update() (Musik stumm)",
+      "kurz": "In render_frame ist audio_update() auskommentiert: der Musik-Strom wird nicht mehr gefuettert.",
+      "patch": "k1-stumm.patch",
+      "karte": {
+        "typ": "emap",
+        "breite": 60,
+        "hoehe": 60,
+        "start": [
+          30,
+          30
+        ]
+      },
+      "dateien": [
+        {
+          "pfad": "full-fancy/data/entities.txt",
+          "art": "entities"
+        }
+      ]
+    },
+    "k2-wasser": {
+      "titel": "Wasser ist begehbar",
+      "kurz": "In map_is_solid steht ein case mehr: TILE_WATER. Auf der Textkarte laeuft man jetzt durch den See.",
+      "defs": "k2-wasser.defs",
+      "patch": "k2-wasser.patch",
+      "karte": {
+        "typ": "ascii",
+        "breite": 60,
+        "hoehe": 36,
+        "start": [
+          6,
+          15
+        ],
+        "datei": "assets/maps/walk_karte.txt"
+      },
+      "dateien": [
+        {
+          "pfad": "assets/maps/walk_karte.txt",
+          "art": "karte"
+        },
+        {
+          "pfad": "full-fancy/data/entities_ascii.txt",
+          "art": "entities"
+        }
+      ]
+    },
+    "k4-geist": {
+      "titel": "Besiegte Gegner bleiben in der Liste",
+      "kurz": "delete_from_list und free_entity sind auskommentiert: der Node bleibt, der Gegner wird ein grauer Geist (Taste L zeigt die Kette).",
+      "patch": "k4-geist.patch",
+      "karte": {
+        "typ": "emap",
+        "breite": 60,
+        "hoehe": 60,
+        "start": [
+          30,
+          30
+        ]
+      },
+      "dateien": [
+        {
+          "pfad": "full-fancy/data/entities.txt",
+          "art": "entities"
+        }
+      ]
+    }
+  }
+}

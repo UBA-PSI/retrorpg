@@ -1,0 +1,63 @@
+diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
+index 3759021..df8263a 100644
+--- a/full-fancy/src/game.c
++++ b/full-fancy/src/game.c
+@@ -65,6 +65,25 @@ static bool is_npc_at(Node *entities, int x, int y)
+ }
+ /* WALK-END: is-npc-at */
+ 
++/**
++ * Zaehlt die Gegner in der Liste: ein ganz normaler Listendurchlauf.
++ */
++int count_enemies(Node *list)
++{
++    int count = 0;
++
++    for (Node *curr = list; curr != NULL; curr = curr->next)
++    {
++        Entity *e = (Entity *)curr->data;
++        if (e->type == ENTITY_ENEMY)
++        {
++            count++;
++        }
++    }
++
++    return count;
++}
++
+ /* ============================================================================
+  * KAMERA-FUNKTIONEN
+  * ============================================================================ */
+diff --git a/full-fancy/src/game.h b/full-fancy/src/game.h
+index eafa86e..2ceab42 100644
+--- a/full-fancy/src/game.h
++++ b/full-fancy/src/game.h
+@@ -159,6 +159,14 @@ void game_cleanup(Game *game);
+  */
+ void camera_center_on(GameCamera *cam, Player *player, Map *map);
+ 
++/**
++ * @brief Zaehlt die Gegner in einer Entity-Liste
++ *
++ * @param list Anfang der Liste (Daten: Entity*)
++ * @return Anzahl der Entities vom Typ ENTITY_ENEMY
++ */
++int count_enemies(Node *list);
++
+ /*
+  * =============================================================================
+  * RENDER-INTERFACE
+diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
+index bcfded2..25aff50 100644
+--- a/full-fancy/src/render_raylib.c
++++ b/full-fancy/src/render_raylib.c
+@@ -1771,6 +1771,9 @@ void render_frame(Game *game)
+ 
+         /* Schrittzaehler in der Mitte der Statusleiste */
+         draw_text(TextFormat("Schritte: %d", game->player.steps), 400, WINDOW_HEIGHT - 42, 32, (Color){220, 220, 220, 255});
++
++        /* Wie viele Gegner sind noch in der Liste? */
++        draw_text(TextFormat("Gegner: %d", count_enemies(game->entities)), 720, WINDOW_HEIGHT - 42, 32, (Color){220, 220, 220, 255});
+         /* WALK-END: hud */
+     }
+ 

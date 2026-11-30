@@ -1,0 +1,39 @@
+diff --git a/assets/maps/walk_karte.txt b/assets/maps/walk_karte.txt
+index d267001..dd64fb4 100644
+--- a/assets/maps/walk_karte.txt
++++ b/assets/maps/walk_karte.txt
+@@ -3,11 +3,11 @@ T............................,,............................T
+ T..TTTTTT...........***......,,............................T
+ T..TTTTTT...TTT.....***......,,...........~~~~~~~..........T
+ T..TTTTTT...TTT..............,,...........~~~~~~~..........T
+-T............................,,.........~~~~~~~~~~~........T
+-T............................,,........=============.......T
+-T...............OO...........,,.........~~~~~~~~~~~........T
+-T.......,....................,,.........~~~~~~~~~~~........T
+-T.......,....................,,..........~~~~~~~~..........T
++T..........~~~~~.............,,.........~~~~~~~~~~~........T
++T..........~...~.............,,........=============.......T
++T..........=.T.~OO...........,,.........~~~~~~~~~~~........T
++T.......,..~...~.............,,.........~~~~~~~~~~~........T
++T.......,..~~~~~.............,,..........~~~~~~~~..........T
+ T....**.,...........BBB......,,..........~~~~~~~~..........T
+ T....**.,....................,,............................T
+ T.......,.BBB................,,.....................TTT....T
+diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
+index e99e704..ed945c9 100644
+--- a/full-fancy/src/render_raylib.c
++++ b/full-fancy/src/render_raylib.c
+@@ -876,11 +876,11 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
+             return;
+ 
+         case TILE_TREE:
+-            /* Gras-Hintergrund + grüner Busch (Zeile 5 im Tileset: y = 5 * 32 = 160) */
++            /* Gras-Hintergrund + Herbstbusch (Zeile 5 im Tileset: y = 5 * 32 = 160, Spalte 2: x = 64) */
+             if (tex_grass.id != 0)
+                 DrawTexturePro(tex_grass, grass_src, dest, (Vector2){0, 0}, 0, WHITE);
+             if (tex_tileset.id != 0)
+-                DrawTexturePro(tex_tileset, (Rectangle){0, 160, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
++                DrawTexturePro(tex_tileset, (Rectangle){64, 160, 32, 32}, dest, (Vector2){0, 0}, 0, WHITE);
+             else
+                 draw_fallback_tile(px, py, (Color){0, 100, 0, 255});
+             return;

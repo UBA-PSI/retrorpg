@@ -1,0 +1,12 @@
+diff --git a/full-fancy/src/map.c b/full-fancy/src/map.c
+index e014067..ee9dc3c 100644
+--- a/full-fancy/src/map.c
++++ b/full-fancy/src/map.c
+@@ -524,7 +524,6 @@ bool map_is_solid(Map *map, int x, int y)
+         case TILE_PATH:
+         case TILE_FLOWER:
+         case TILE_BRIDGE:
+-        case TILE_SAND:
+         case TILE_DOOR:
+             return false;  /* Nicht blockierend */
+ 

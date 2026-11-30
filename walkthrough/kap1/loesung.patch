@@ -1,0 +1,25 @@
+diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
+index ce69037..3759021 100644
+--- a/full-fancy/src/game.c
++++ b/full-fancy/src/game.c
+@@ -221,6 +221,7 @@ void game_update(Game *game, Input input)
+             if (game->player.x != old_x || game->player.y != old_y)
+             {
+                 particles_dust(&game->particles, old_x, old_y);
++                printf("Spieler bei (%d, %d)\n", game->player.x, game->player.y);
+             }
+         }
+ 
+diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
+index 9ad770b..e99e704 100644
+--- a/full-fancy/src/render_raylib.c
++++ b/full-fancy/src/render_raylib.c
+@@ -1863,7 +1863,7 @@ void render_cleanup(void)
+ static int move_cooldown = 0;
+ /* WALK-BEGIN: move-delay */
+ #ifndef MOVE_DELAY
+-#define MOVE_DELAY 8  /* Frames zwischen Bewegungen (bei 60 FPS = ~7.5 Bewegungen/Sek) */
++#define MOVE_DELAY 6  /* Frames zwischen Bewegungen (bei 60 FPS = 10 Bewegungen/Sek) */
+ #endif
+ /* WALK-END: move-delay */
+ 

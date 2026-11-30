@@ -54,6 +54,7 @@ WEB_DEFS    ?=
 EMCC        ?= $(EMSDK)/upstream/emscripten/emcc
 FILE_PACKAGER ?= $(EMSDK)/upstream/emscripten/tools/file_packager
 REPO_ROOT   := $(abspath ..)
+WEBOUT_ABS  = $(abspath $(WEBOUT))
 WEB_CFLAGS  = -std=c11 -Wall -Wextra -pedantic -O2
 
 # ============================================================================
@@ -86,7 +87,7 @@ web: $(SRC) src/web_bridge.c
 	mkdir -p $(WEBOUT)
 	$(EMCC) $(WEB_CFLAGS) -DPLATFORM_WEB -DUSE_RAYLIB_AUDIO $(WEB_DEFS) $(INCLUDES) -I$(RAYLIB_WEB)/include \
 	    $^ $(RAYLIB_WEB)/lib/libraylib.a \
-	    -sUSE_GLFW=3 -sASYNCIFY -sSTACK_SIZE=4MB -sALLOW_MEMORY_GROWTH=1 \
+	    -sUSE_GLFW=3 -sASYNCIFY -sSTACK_SIZE=2MB -sALLOW_MEMORY_GROWTH=1 \
 	    -sINVOKE_RUN=0 -sFORCE_FILESYSTEM=1 \
 	    -sEXPORTED_RUNTIME_METHODS=FS,callMain,ccall,HEAPF32 \
 	    -sEXPORTED_FUNCTIONS=_main,_wt_set_audio \
@@ -97,8 +98,8 @@ web: $(SRC) src/web_bridge.c
 web-assets:
 	mkdir -p $(WEBOUT)
 	rm -f $(WEBOUT)/retrorpg-assets.data $(WEBOUT)/retrorpg-assets.js
-	@cd $(REPO_ROOT) && "$(FILE_PACKAGER)" "$(CURDIR)/$(WEBOUT)/retrorpg-assets.data" \
-	    --js-output="$(CURDIR)/$(WEBOUT)/retrorpg-assets.js" \
+	@cd $(REPO_ROOT) && "$(FILE_PACKAGER)" "$(WEBOUT_ABS)/retrorpg-assets.data" \
+	    --js-output="$(WEBOUT_ABS)/retrorpg-assets.js" \
 	    --preload "gfx/monogram.ttf@/retrorpg/gfx/monogram.ttf" \
 	    --preload "gfx/Pixel Health Pack/hearts.png@/retrorpg/gfx/Pixel Health Pack/hearts.png" \
 	    --preload "gfx/Pipoya RPG Tileset 32x32/[Base]BaseChip_pipo.png@/retrorpg/gfx/Pipoya RPG Tileset 32x32/[Base]BaseChip_pipo.png" \

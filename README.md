@@ -50,6 +50,24 @@ make full                 # raylib mit Quest-System, Dialogen, Enemy-AI
 make full-fancy           # wie full, aber mit Multi-Layer Map
 ```
 
+## Walkthrough und Web-Build
+
+Zum interaktiven Walkthrough (Webseite im Website-Repo, freiwillig) gehören in diesem Repo:
+
+- **Web-Build** (WebAssembly, emscripten + raylib PLATFORM_WEB): `make web`, `make web-assets`, `make serve`
+  in `full-fancy/`; alle Varianten auf einmal: `tools/web/build-all.sh` (mit `--install <Ordner>` in die Webseite).
+  Voraussetzungen und Befunde: `walkthrough/BEFUNDE.md`. Der Spielcode bleibt gleich, Browser-Besonderheiten
+  stehen nur in `#ifdef PLATFORM_WEB` (außerhalb der Marker).
+- **Varianten** (`walkthrough/varianten/`): Compiler-Flags und Patches für die Browser-Experimente.
+- **Checkpoints**: Tags `walk-00` bis `walk-04` (`walkthrough/tags.sh`), Aufgaben und Lösungen unter `walkthrough/kapN/`,
+  Beschreibung in `walkthrough/README.md`. `walkthrough/check.sh` baut alles durch.
+- **Marker** `/* WALK-BEGIN: name */ ... /* WALK-END: name */` im Quellcode liefern die Code-Ausschnitte der Webseite.
+  **Marker nicht verschieben oder umbenennen, ohne die Webseite anzupassen** (Liste: `walkthrough/MARKER.md`,
+  Prüfung: `walkthrough/check-markers.py`).
+- Nativ gibt es zusätzlich `make raylib KARTE=ascii` (kleine Textkarte `assets/maps/walk_karte.txt`) und
+  `make raylib EXTRA_DEFS=-DMOVE_DELAY=4`.
+- `tools/install-raylib-linux.sh` baut raylib aus den Quellen (Ubuntu 26.04 hat kein `libraylib-dev`).
+
 ## Steuerung
 
 | Taste | Aktion |
