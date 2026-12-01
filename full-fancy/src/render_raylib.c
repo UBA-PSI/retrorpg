@@ -355,7 +355,7 @@ static void load_extended_tilesets(Map *map)
         if (extended_tilesets[i].id != 0)
         {
             UnloadTexture(extended_tilesets[i]);
-            /* Neu: (Texture2D){0} baut ein Struct direkt im Ausdruck, hier mit lauter Nullen */
+            /* Struct-Literal wie bei get_char_sprite_rect (weiter unten), hier mit lauter Nullen */
             extended_tilesets[i] = (Texture2D){0};
         }
     }
@@ -859,7 +859,7 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
     int py = screen_y * TILE_SIZE;
     Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };  /* { x, y, w, h }: füllt das Rectangle der Reihe nach */
 
-    /* Gras-Hintergrund (wiederverwendet). Unten im Aufruf steht dasselbe als Ausdruck: (Vector2){0, 0} */
+    /* Gras-Hintergrund (wiederverwendet). Weiter unten steht (Rectangle){224, 128, 32, 32} direkt im Aufruf */
     Rectangle grass_src = { 0, 128, 32, 32 };
 
     switch (tile)

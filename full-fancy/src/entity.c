@@ -98,7 +98,7 @@ Entity* create_entity(int x, int y, EntityType type, const char *sprite)
     e->patrol_dx = 1;
 
     /* Kampf: Gegner halten zwei Schwerthiebe aus.
-     * Neu: (Bedingung) ? a : b ist die Kurzform von if/else: a, wenn die Bedingung stimmt, sonst b. */
+     * Neu: (Bedingung) ? a : b ist ein Ausdruck mit Wert (daher rechts von =): a, wenn wahr, sonst b. */
     e->hp = (type == ENTITY_ENEMY) ? 2 : 1;
     e->hit_timer = 0;
 

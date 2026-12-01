@@ -31,7 +31,7 @@
  *   Dieselbe Schleife läuft in simple/ mit einem Terminal-Frontend.
  */
 
-// Neu: Kommentare mit // kennen Sie, sie gelten bis zum Zeilenende. In diesem Projekt steht fast überall
+// Kommentare mit // kennen Sie, sie gelten bis zum Zeilenende. Neu: In diesem Projekt steht fast überall
 // die Form /* ... */: Sie gilt bis zum Schlusszeichen und darf über mehrere Zeilen gehen. Beides ist erlaubt.
 
 #include <stdio.h>
