@@ -1,8 +1,8 @@
 diff --git a/full-fancy/src/interaction.c b/full-fancy/src/interaction.c
-index 36ed3a5..0c47dc6 100644
+index 0b43432..288e966 100644
 --- a/full-fancy/src/interaction.c
 +++ b/full-fancy/src/interaction.c
-@@ -132,8 +132,8 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
+@@ -134,8 +134,8 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
                  audio_play_sfx("enemy_die");
                  particles_explosion(particles, e->x, e->y);
                  player->kills++;  /* Kill-Counter erhöhen */
@@ -13,7 +13,7 @@ index 36ed3a5..0c47dc6 100644
              }
              else
              {
-@@ -238,8 +238,8 @@ void player_attack(Player *player, Map *map, Node **entities, Node **particles)
+@@ -237,8 +237,8 @@ void player_attack(Player *player, Map *map, Node **entities, Node **particles)
          player->kills++;
  
          /* Wie beim Einsammeln: erst aus der Liste, dann freigeben */

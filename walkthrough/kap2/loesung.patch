@@ -20,10 +20,10 @@ index d267001..dd64fb4 100644
  T....**.,....................,,............................T
  T.......,.BBB................,,.....................TTT....T
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index e99e704..ed945c9 100644
+index 5f739d7..0b9f467 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
-@@ -876,11 +876,11 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
+@@ -873,11 +873,11 @@ static void draw_tile(TileType tile, int screen_x, int screen_y)
              return;
  
          case TILE_TREE:

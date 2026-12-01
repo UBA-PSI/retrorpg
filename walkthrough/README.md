@@ -56,6 +56,24 @@ git checkout walk-01
 git apply walkthrough/kap1/zusatz.patch
 ```
 
+## Ideen für spätere Kapitel
+
+Der Code ist an einigen Stellen absichtlich noch nicht „fertig“: Dort entstehen Übungen.
+
+- **Kampf (Kapitel 6):** Heute besiegt schon die Berührung mit Schwert einen Gegner sofort
+  (`check_player_collision`, Zweig `ENTITY_ENEMY`, ignoriert `hp`). Übung: so umbauen, dass nur
+  der Schwerthieb (`player_attack`) einen Lebenspunkt abzieht. Bis dahin nicht „reparieren“.
+- **`free_list` mit Funktionspointer:** `free_list(&liste, free_entity)` statt der dreifachen
+  Aufräumschleife (Entities, Partikel, Inventar).
+- **Duplikate zusammenführen:** `find_entity_at` (statt `is_npc_at` und der Suchschleifen in
+  `game.c`/`render_raylib.c`) und `facing_to_delta` (statt vier gleicher `switch`).
+- **Inventar als eigenes Modul** `inventory.c`/`inventory.h` (heute in `dialog.c`/`dialog.h`).
+- **Quest-Kette aus Daten** statt aus `quest.c` (Kapitel 5).
+- **`get_input` schließt den Dialog:** Das Frontend ändert Spielzustand. Gehört in `game_update`.
+- **`particles_update`:** Löschen mit `prev`-Zeiger statt `delete_from_list` (sucht jedes Mal von vorn).
+- **Loader robust machen:** Ein Tippfehler (`Enemy` statt `ENEMY`) wird heute stumm zum NPC;
+  Kartenzeilen über 256 Zeichen zerfallen bei `fgets` in mehrere Zeilen.
+
 ## Weitere Dateien
 
 - `varianten/`: Web-Varianten des Spiels (siehe `varianten.md`)

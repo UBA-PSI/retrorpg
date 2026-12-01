@@ -1,16 +1,8 @@
 diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
-index 3759021..e84149f 100644
+index e871c78..6ab5a53 100644
 --- a/full-fancy/src/game.c
 +++ b/full-fancy/src/game.c
-@@ -16,6 +16,7 @@
- #include "dialog.h"
- #include "enemy_ai.h"
- #include "particle.h"
-+#include "audio.h"
- 
- /* ============================================================================
-  * KONFIGURATION
-@@ -222,6 +223,7 @@ void game_update(Game *game, Input input)
+@@ -206,6 +206,7 @@ void game_update(Game *game, Input input)
              {
                  particles_dust(&game->particles, old_x, old_y);
                  printf("Spieler bei (%d, %d)\n", game->player.x, game->player.y);
@@ -19,16 +11,14 @@ index 3759021..e84149f 100644
          }
  
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index e99e704..2133254 100644
+index 5f739d7..0d14f5f 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
-@@ -1963,9 +1963,6 @@ Input get_input(void)
+@@ -1952,7 +1952,6 @@ Input get_input(void)
          /* Schritt-Sound bei Bewegung */
          if (moved)
          {
--#ifdef USE_RAYLIB_AUDIO
 -            audio_play_sfx("step");
--#endif
              player_is_moving = true;
              player_idle_counter = 10;  /* 10 Frames bewegend bleiben */
          }

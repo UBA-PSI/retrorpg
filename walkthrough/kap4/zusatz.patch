@@ -1,16 +1,8 @@
 diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
-index df8263a..90c0f6d 100644
+index 2cb4e22..de7451d 100644
 --- a/full-fancy/src/game.c
 +++ b/full-fancy/src/game.c
-@@ -16,6 +16,7 @@
- #include "dialog.h"
- #include "enemy_ai.h"
- #include "particle.h"
-+#include "audio.h"
- 
- /* ============================================================================
-  * KONFIGURATION
-@@ -286,6 +287,16 @@ void game_update(Game *game, Input input)
+@@ -275,6 +275,16 @@ void game_update(Game *game, Input input)
              player_attack(&game->player, &game->map, &game->entities, &game->particles);
          }
      }
