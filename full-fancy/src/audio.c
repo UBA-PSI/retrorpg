@@ -80,7 +80,8 @@ static Sound load_sound_safe(const char *path)
     if (!FileExists(path))
     {
         printf("Audio: Sound nicht gefunden: %s\n", path);
-        return (Sound){0};  /* Struct-Literal: ein Sound mit lauter Nullen (siehe get_char_sprite_rect) */
+        /* Struct-Literal: ein Sound mit lauter Nullen (siehe get_char_sprite_rect in render_raylib.c) */
+        return (Sound){0};
     }
 
     Sound s = LoadSound(path);
@@ -127,7 +128,9 @@ void audio_init(void)
     for (int i = 0; i < NUM_STEP_SOUNDS; i++)
     {
         char step_path[512];
-        snprintf(step_path, sizeof(step_path), "%s%d.ogg", SFX_FOOTSTEPS_PATH, i);  /* wie printf, aber in das Array step_path */
+        /* Neu: snprintf ist wie printf, schreibt aber in ein char-Array (step_path). Das zweite Argument
+         * begrenzt die Länge: Zu langer Text wird abgeschnitten, das Array läuft nicht über. */
+        snprintf(step_path, sizeof(step_path), "%s%d.ogg", SFX_FOOTSTEPS_PATH, i);
         sfx_step[i] = load_sound_safe(step_path);
     }
 

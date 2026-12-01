@@ -16,7 +16,7 @@
  * - HUD mit Item-Icons aus dem Tileset
  */
 
-#include <math.h>   /* Neu: Mathe-Funktionen: sinf() (Sinus) lässt die Items schweben, roundf() rundet. Das f steht für float (wie bei 3.2f) */
+#include <math.h>   /* Neu: Mathe-Funktionen: sinf (Sinus), roundf und floorf (runden); f = float, wie bei 3.2f */
 
 #include <stdio.h>
 #include <stdlib.h>   /* rand() für das Bildschirmwackeln */
@@ -853,13 +853,13 @@ static void unload_all_sprites(void)
  * @param screen_y Bildschirm-Y (in Tiles)
  */
 /* WALK-BEGIN: draw-tile */
-static void draw_tile(TileType tile, int screen_x, int screen_y)  /* Neu: static = nur in dieser Datei sichtbar */
+static void draw_tile(TileType tile, int screen_x, int screen_y)
 {
     int px = screen_x * TILE_SIZE;
     int py = screen_y * TILE_SIZE;
     Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };  /* { x, y, w, h }: füllt das Rectangle der Reihe nach */
 
-    /* Gras-Hintergrund (wiederverwendet). (Rectangle){...} und (Vector2){...} im Aufruf: dasselbe als Ausdruck */
+    /* Gras-Hintergrund (wiederverwendet). Unten im Aufruf steht dasselbe als Ausdruck: (Vector2){0, 0} */
     Rectangle grass_src = { 0, 128, 32, 32 };
 
     switch (tile)
@@ -1319,7 +1319,7 @@ static int last_entity_count = -1;
 #define NODE_ARROW_W 22
 
 /* WALK-BEGIN: count-nodes */
-/** Zählt die Nodes einer Liste (ein einfacher Durchlauf). static: nur in dieser Datei sichtbar */
+/** Zählt die Nodes einer Liste (ein einfacher Durchlauf) */
 static int count_nodes(Node *list)
 {
     int count = 0;
@@ -1487,7 +1487,7 @@ static void draw_list_overlay(Game *game)
 void render_init(void)
 {
     /* WALK-BEGIN: init-window */
-    /* Fenster konfigurieren - mit Resize-Möglichkeit. Neu: | ist das bitweise ODER (nicht ||): beide Optionen gelten */
+    /* Fenster konfigurieren, mit Resize. Neu: | ist das bitweise ODER (nicht ||): beide Optionen gelten */
     SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE);
 
     /* Fenster öffnen */
@@ -1508,7 +1508,7 @@ void render_init(void)
     audio_play_music("overworld");
     /* WALK-END: init-window */
 
-#ifdef PLATFORM_WEB  /* Neu: #ifdef ... #endif übersetzt die Zeilen nur mit, wenn der Name definiert ist (hier: Web-Build) */
+#ifdef PLATFORM_WEB  /* Neu: #ifdef: Zeilen bis #endif nur übersetzen, wenn der Name definiert ist (Web-Build) */
     /* Browser: feste Groesse (die Seite skaliert per CSS), ESC beendet nichts */
     ClearWindowState(FLAG_WINDOW_RESIZABLE);
     SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -1726,7 +1726,7 @@ void render_frame(Game *game)
     else
     {
         /* WALK-BEGIN: hud */
-        /* Status-Bar unten (halbtransparenter Hintergrund). (Color){r, g, b, a}: Rot, Grün, Blau, Deckkraft (0 bis 255) */
+        /* Status-Bar unten, halbtransparent. (Color){r, g, b, a}: Rot, Grün, Blau, Deckkraft (0 bis 255) */
         DrawRectangle(0, WINDOW_HEIGHT - 55, WINDOW_WIDTH, 55, (Color){0, 0, 0, 150});
 
         int x_offset = 20;
@@ -1765,8 +1765,8 @@ void render_frame(Game *game)
             inv = inv->next;
         }
 
-        /* Siege-Zähler rechtsbündig: Totenkopf + Zahl.
-         * Neu: snprintf ist printf, schreibt aber in ein char-Array (hier kills_text) statt auf den Bildschirm. */
+        /* Siege-Zähler rechtsbündig: Totenkopf + Zahl. Neu: snprintf ist printf für ein char-Array.
+         * sizeof(kills_text) begrenzt die Länge: Zu langer Text wird abgeschnitten, nichts läuft über. */
         char kills_text[16];
         snprintf(kills_text, sizeof(kills_text), "x %d", game->player.kills);
         int text_w = (int)MeasureTextEx(game_font, kills_text, 32, 3.2f).x;
@@ -1865,7 +1865,7 @@ void render_cleanup(void)
 /** Bewegungs-Cooldown Counter */
 static int move_cooldown = 0;
 /* WALK-BEGIN: move-delay */
-#ifndef MOVE_DELAY  /* Neu: nur definieren, wenn der Name noch fehlt (z. B. durch -DMOVE_DELAY=4) */
+#ifndef MOVE_DELAY  /* Neu: nur wenn noch nicht definiert (-DMOVE_DELAY=4 definiert ihn vorher), siehe game.c */
 #define MOVE_DELAY 8  /* Frames zwischen Bewegungen (bei 60 FPS = ~7.5 Bewegungen/Sek) */
 #endif
 /* WALK-END: move-delay */

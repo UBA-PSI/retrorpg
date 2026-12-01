@@ -196,7 +196,7 @@ static const BehaviorEntry behavior_table[] = {
 };
 /* WALK-END: behavior-table */
 
-/* Anzahl der Eintraege: Groesse des ganzen Arrays geteilt durch die Groesse eines Eintrags
+/* Anzahl der Einträge: Größe des ganzen Arrays geteilt durch die Größe eines Eintrags
  * (sizeof(behavior_table[0])). So stimmt die Zahl auch, wenn die Tabelle wächst. */
 #define BEHAVIOR_COUNT (sizeof(behavior_table) / sizeof(behavior_table[0]))
 

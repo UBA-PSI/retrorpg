@@ -10,7 +10,7 @@
  * - Entities (NPCs, Gegner, Items) werden in einer verketteten Liste verwaltet
  */
 
-#ifndef GAME_H  /* Neu: Include-Guard: der Header wird pro .c-Datei nur einmal gelesen */
+#ifndef GAME_H  /* Neu: Include-Guard: Der Inhalt zählt nur einmal, auch bei mehrfachem #include */
 #define GAME_H
 
 #include <stdbool.h>

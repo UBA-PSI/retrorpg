@@ -17,7 +17,7 @@ index 45a5246..ef4a19d 100644
 @@ -1866,7 +1866,7 @@ void render_cleanup(void)
  static int move_cooldown = 0;
  /* WALK-BEGIN: move-delay */
- #ifndef MOVE_DELAY  /* Neu: nur definieren, wenn der Name noch fehlt (z. B. durch -DMOVE_DELAY=4) */
+ #ifndef MOVE_DELAY  /* Neu: nur wenn noch nicht definiert (-DMOVE_DELAY=4 definiert ihn vorher), siehe game.c */
 -#define MOVE_DELAY 8  /* Frames zwischen Bewegungen (bei 60 FPS = ~7.5 Bewegungen/Sek) */
 +#define MOVE_DELAY 6  /* Frames zwischen Bewegungen (bei 60 FPS = 10 Bewegungen/Sek) */
  #endif

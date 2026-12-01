@@ -74,7 +74,7 @@ int main(int argc, char *argv[])
     /* Spiel initialisieren */
     if (!game_init(&game))
     {
-        fprintf(stderr, "Fehler: Spiel konnte nicht initialisiert werden.\n");  /* stderr: Kanal für Fehlermeldungen, getrennt von stdout */
+        fprintf(stderr, "Fehler: Spiel konnte nicht initialisiert werden.\n");  /* stderr: der Fehlerkanal */
         fprintf(stderr, "Starten Sie das Spiel im Ordner full-fancy/; den gesuchten Pfad nennt die Meldung oben.\n");
         return 1;
     }

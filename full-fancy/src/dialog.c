@@ -145,8 +145,10 @@ bool dialog_interact_npc(Entity *npc, Player *player)
         {
             /* Spieler hat das benötigte Item nicht */
             char msg[256];
-            snprintf(msg, sizeof(msg), "Bring mir erst: %s", npc->requires_item);  /* wie printf, aber in das Array msg */
-            const char *speaker = (npc->name[0] != '\0') ? npc->name : npc->sprite;  /* a ? b : c, siehe entity.c */
+            /* snprintf schreibt in das Array msg und schneidet bei sizeof(msg) ab (siehe audio.c) */
+            snprintf(msg, sizeof(msg), "Bring mir erst: %s", npc->requires_item);
+            /* Name, falls vorhanden, sonst der Sprite-Name (a ? b : c, siehe entity.c) */
+            const char *speaker = (npc->name[0] != '\0') ? npc->name : npc->sprite;
             dialog_show(speaker, msg);
             return false;
         }
