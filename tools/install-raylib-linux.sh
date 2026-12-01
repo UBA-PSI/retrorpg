@@ -25,6 +25,9 @@ if command -v apt-get >/dev/null; then          # Ubuntu, Debian, Linux Mint, Po
   $SUDO apt-get install -y --no-install-recommends \
     build-essential clang git ca-certificates pkg-config \
     libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libasound2-dev
+  # Laufzeitbibliothek für "make debug" (AddressSanitizer mit clang). Ubuntu 24.04 und Debian 13 liefern sie
+  # nicht mit clang aus; ältere Versionen kennen das Paket nicht (dort steckt sie schon in clang), daher || true.
+  $SUDO apt-get install -y --no-install-recommends libclang-rt-dev 2>/dev/null || true
 elif command -v dnf >/dev/null; then            # Fedora
   $SUDO dnf install -y \
     make gcc clang git pkgconf-pkg-config \

@@ -117,6 +117,7 @@ Fix: `-sSTACK_SIZE=2MB` (Faktor 4 über dem gemessenen Minimum) und `-sALLOW_MEM
 `tools/install-raylib-linux.sh` baut raylib 6.2 aus den Quellen (X11/OpenGL/ALSA-Entwicklungspakete per apt, statische Bibliothek nach `/usr/local`, `raylib.pc`, `umask 022` vor `make install`).
 
 - **Getestet** in `ubuntu:26.04` (arm64, Docker Desktop) als root mit `apt-get install clang`: Skript läuft durch, `pkg-config --modversion raylib` = 6.2, `make raylib` in `full-fancy/` baut das Spiel ohne Warnungen.
+- **Startgerüst** (`walkthrough/starter/`): in Docker (arm64) auf Ubuntu 22.04 und 24.04, Debian 13, Fedora 43 und im Kurs-Image gebaut (`EXTRA=-Werror`, auch `make debug`) und unter Xvfb gestartet (alle drei Stufen laufen, ohne Soundkarte nur ALSA-Meldungen). Ubuntu 24.04 und Debian 13 liefern die AddressSanitizer-Laufzeit nicht mit `clang` aus; `tools/install-raylib-linux.sh` installiert dafür `libclang-rt-dev`.
 - **Ungetestet**: im echten Image `ghcr.io/inf-zone/codespace` (x86_64, Benutzer ohne root, `sudo`), Start des Fensters unter Xvfb/noVNC, Windows/WSL.
 - noVNC überträgt keinen Ton. Ton im Container: `tools/web/build-all.sh --out full-fancy/web-dist`, dann `make serve` und im Browser des eigenen Rechners über den weitergeleiteten Port die Testseite `shell-test.html` öffnen (`make web && make serve` allein zeigt nur eine Verzeichnisliste, es fehlt eine `index.html`; setzt emscripten und eine Web-raylib im Image voraus, ungetestet; Vorschlag in `retrorpg-walkthrough/vorschlag-devcontainer-ton.md` im Materialrepo).
 

@@ -23,7 +23,8 @@ Zum interaktiven Walkthrough (Webseite im Website-Repo, freiwillig) gehören in 
 - Nativ gibt es zusätzlich `make raylib KARTE=ascii` (kleine Textkarte `assets/maps/walk_karte.txt`) und
   `make raylib EXTRA_DEFS=-DMOVE_DELAY=4`.
 - `tools/install-raylib-linux.sh` installiert clang und die Entwicklungspakete (apt oder dnf) und baut raylib aus den Quellen
-  (Ubuntu 26.04 hat kein `libraylib-dev`). Getestet in Docker: Ubuntu 24.04, Debian 13, Fedora 43, Kurs-Image.
+  (Ubuntu 26.04 hat kein `libraylib-dev`). Getestet in Docker (arm64): Ubuntu 22.04 und 24.04, Debian 13, Fedora 43, Kurs-Image; dort bauen auch `walkthrough/starter/` und `make debug`
+  (AddressSanitizer braucht auf Ubuntu 24.04 und Debian 13 `libclang-rt-dev`, das Skript installiert es mit).
 
 ## Bauen (nativ, macOS)
 
