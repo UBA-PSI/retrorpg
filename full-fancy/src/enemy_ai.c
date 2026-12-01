@@ -23,33 +23,13 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include "enemy_ai.h"
 
 /** Frames zwischen zwei Gegner-Schritten (hoeher = langsamer) */
 #define ENEMY_MOVE_DELAY 24
 
-/** Ab dieser Entfernung (in Tiles) bemerkt ein Verfolger den Spieler */
+/** Bis zu dieser Entfernung bemerkt ein Verfolger den Spieler (in Tiles; Schritte waagerecht + senkrecht gezählt) */
 #define CHASE_RADIUS 6
-
-/** Flag ob Zufallsgenerator initialisiert wurde */
-static bool rand_initialized = false;
-
-/**
- * Initialisiert den Zufallsgenerator (einmalig).
- *
- * time(NULL) gibt die aktuelle Zeit als Seed.
- * Das sorgt dafuer, dass die Zufallszahlen bei jedem
- * Programmstart anders sind.
- */
-static void init_random(void)
-{
-    if (!rand_initialized)
-    {
-        srand(time(NULL));
-        rand_initialized = true;
-    }
-}
 
 /**
  * Versucht, eine Entity um (dx, dy) zu bewegen.
@@ -253,8 +233,6 @@ Behavior behavior_from_name(const char *name)
  */
 void update_enemies(Node *entities, Map *map, int player_x, int player_y)
 {
-    init_random();
-
     Node *curr = entities;
     while (curr != NULL)
     {

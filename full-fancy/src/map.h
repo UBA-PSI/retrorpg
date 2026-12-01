@@ -3,7 +3,7 @@
  * @brief Map-System für die Spielwelt
  *
  * Die Map definiert die Spielwelt als 2D-Grid von Tiles.
- * Jedes Tile hat einen Typ (Gras, Wand, Baum, Wasser) und kann
+ * Jedes Tile hat einen Typ (z.B. Gras, Wand, Baum, Wasser) und kann
  * begehbar (solid=false) oder blockierend (solid=true) sein.
  *
  * - Maps werden aus einfachen Textdateien geladen
@@ -123,9 +123,10 @@ typedef struct {
  * Die Map speichert alle Tiles in einem 2D-Array.
  * Die Größe wird beim Laden aus der Datei bestimmt.
  *
- * WICHTIG: Das Array ist statisch allokiert (MAX_MAP_WIDTH x MAX_MAP_HEIGHT).
- * Das ist einfacher als dynamische Allokation und ausreichend für unsere Zwecke.
- * In einem "echten" Spiel würde man das Array dynamisch allokieren.
+ * WICHTIG: Das Array hat eine feste Größe (MAX_MAP_WIDTH x MAX_MAP_HEIGHT), egal
+ * wie groß die geladene Karte ist. Es liegt im Game-Struct, und weil main()
+ * `Game game;` als lokale Variable anlegt, liegt es auf dem Stack (rund 260 KB).
+ * Das ist einfacher als malloc() und reicht hier aus.
  */
 /* WALK-BEGIN: map-struct */
 typedef struct {
@@ -164,6 +165,7 @@ typedef struct {
  *   - 'T' = Baum (blockiert)
  *   - '~' = Wasser (blockiert)
  *   - 'S' = Startposition (wird zu Gras)
+ *   - weitere Zeichen: siehe char_to_tile() in map.c
  *
  * Beispiel einer kleinen Map:
  * @code
@@ -183,8 +185,9 @@ bool map_load(Map *map, const char *filename);
 /**
  * @brief Prüft ob ein Tile blockierend ist
  *
- * Blockierende Tiles sind: Wand, Baum, Wasser
- * Nicht-blockierende Tiles sind: Gras
+ * Begehbar sind: Gras, Weg, Blumen, Brücke, Sand, Tür. Alle anderen Tiles
+ * blockieren (Wand, Baum, Wasser, Busch, Fels, Hauswand, Zaun). Bei
+ * .emap-Karten entscheidet stattdessen das Collision-Array der Karte.
  *
  * WICHTIG: Koordinaten außerhalb der Map gelten als blockierend!
  *

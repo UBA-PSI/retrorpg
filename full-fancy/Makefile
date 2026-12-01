@@ -68,7 +68,7 @@ all: raylib
 # --- raylib Version (einziges Target) ---
 
 raylib: $(SRC)
-	$(CC) $(CFLAGS) $(INCLUDES) $(RAYLIB_CFLAGS) -DUSE_RAYLIB_AUDIO $(KARTE_DEFS) $(EXTRA_DEFS) -o $(OUTDIR)/game_fancy $^ $(RAYLIB_LIBS)
+	$(CC) $(CFLAGS) $(INCLUDES) $(RAYLIB_CFLAGS) $(KARTE_DEFS) $(EXTRA_DEFS) -o $(OUTDIR)/game_fancy $^ $(RAYLIB_LIBS)
 	@echo ""
 	@echo "=== Full-Fancy Version gebaut ==="
 	@echo "Starte mit: ./game_fancy"
@@ -85,7 +85,7 @@ raylib: $(SRC)
 # stehen in #ifdef PLATFORM_WEB.
 web: $(SRC) src/web_bridge.c
 	mkdir -p $(WEBOUT)
-	$(EMCC) $(WEB_CFLAGS) -DPLATFORM_WEB -DUSE_RAYLIB_AUDIO $(WEB_DEFS) $(INCLUDES) -I$(RAYLIB_WEB)/include \
+	$(EMCC) $(WEB_CFLAGS) -DPLATFORM_WEB $(WEB_DEFS) $(INCLUDES) -I$(RAYLIB_WEB)/include \
 	    $^ $(RAYLIB_WEB)/lib/libraylib.a \
 	    -sUSE_GLFW=3 -sASYNCIFY -sSTACK_SIZE=2MB -sALLOW_MEMORY_GROWTH=1 \
 	    -sINVOKE_RUN=0 -sFORCE_FILESYSTEM=1 \

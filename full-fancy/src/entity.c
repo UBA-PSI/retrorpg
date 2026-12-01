@@ -7,7 +7,7 @@
  * Konzepte:
  * - Heap-Allokation mit malloc()
  * - Warum Entity* statt Entity zurueckgeben
- * - strncpy() fuer sichere String-Kopie
+ * - strncpy() und warum man die '\0' selbst setzt
  */
 
 #include <stdlib.h>
@@ -66,21 +66,21 @@ Entity* create_entity(int x, int y, EntityType type, const char *sprite)
     e->type = type;
 
     /*
-     * String sicher kopieren mit strncpy()
+     * String kopieren mit strncpy()
      *
      * WARUM NICHT strcpy()?
      * - strcpy() kopiert bis zur '\0', ohne Längenbegrenzung
      * - Wenn sprite länger als 31 Zeichen ist -> Buffer Overflow!
      *
-     * strncpy() kopiert maximal n-1 Zeichen
-     * Wir müssen '\0' manuell setzen, falls der String zu lang war
+     * strncpy() kopiert höchstens n Zeichen. Ist die Quelle länger, fehlt
+     * am Ende die '\0'. Deshalb n = Arraygröße - 1 und die '\0' selbst setzen.
      */
-    strncpy(e->sprite, sprite, 31);
-    e->sprite[31] = '\0';  /* Sicherstellen dass String terminiert ist */
+    strncpy(e->sprite, sprite, sizeof(e->sprite) - 1);
+    e->sprite[sizeof(e->sprite) - 1] = '\0';  /* Sicherstellen dass String terminiert ist */
 
     /* Name erstmal gleich Sprite (wird später überschrieben) */
-    strncpy(e->name, sprite, 31);
-    e->name[31] = '\0';
+    strncpy(e->name, sprite, sizeof(e->name) - 1);
+    e->name[sizeof(e->name) - 1] = '\0';
 
     /* Animations-/Bewegungs-Timer initialisieren */
     e->frame = 0;

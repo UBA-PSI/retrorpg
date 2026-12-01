@@ -39,15 +39,15 @@ void quest_init(Node *entities)
     npc = find_npc_by_sprite(entities, "npc1");
     if (npc != NULL)
     {
-        strncpy(npc->name, "Aldric der Weise", 31);
-        npc->name[31] = '\0';
+        strncpy(npc->name, "Aldric der Weise", sizeof(npc->name) - 1);
+        npc->name[sizeof(npc->name) - 1] = '\0';
         strncpy(npc->dialog,
             "Willkommen, Reisender! Eine alte Legende besagt, "
             "dass ein maechtiges Amulett in diesem Wald verborgen liegt...",
-            255);
-        npc->dialog[255] = '\0';
-        strncpy(npc->next_npc, "Mira", 31);
-        npc->next_npc[31] = '\0';
+            sizeof(npc->dialog) - 1);
+        npc->dialog[sizeof(npc->dialog) - 1] = '\0';
+        strncpy(npc->next_npc, "Mira", sizeof(npc->next_npc) - 1);
+        npc->next_npc[sizeof(npc->next_npc) - 1] = '\0';
     }
 
     /* =========================================================
@@ -58,17 +58,17 @@ void quest_init(Node *entities)
     npc = find_npc_by_sprite(entities, "npc2");
     if (npc != NULL)
     {
-        strncpy(npc->name, "Mira die Haendlerin", 31);
-        npc->name[31] = '\0';
+        strncpy(npc->name, "Mira die Haendlerin", sizeof(npc->name) - 1);
+        npc->name[sizeof(npc->name) - 1] = '\0';
         strncpy(npc->dialog,
             "Ah, du suchst das Amulett? Hier, nimm diesen "
             "alten Schluessel. Der Gelehrte im Osten weiss mehr.",
-            255);
-        npc->dialog[255] = '\0';
-        strncpy(npc->gives_item, "Schluessel", 31);
-        npc->gives_item[31] = '\0';
-        strncpy(npc->next_npc, "Balthus", 31);
-        npc->next_npc[31] = '\0';
+            sizeof(npc->dialog) - 1);
+        npc->dialog[sizeof(npc->dialog) - 1] = '\0';
+        strncpy(npc->gives_item, "Schluessel", sizeof(npc->gives_item) - 1);
+        npc->gives_item[sizeof(npc->gives_item) - 1] = '\0';
+        strncpy(npc->next_npc, "Balthus", sizeof(npc->next_npc) - 1);
+        npc->next_npc[sizeof(npc->next_npc) - 1] = '\0';
     }
 
     /* =========================================================
@@ -79,19 +79,19 @@ void quest_init(Node *entities)
     npc = find_npc_by_sprite(entities, "npc3");
     if (npc != NULL)
     {
-        strncpy(npc->name, "Balthus der Gelehrte", 31);
-        npc->name[31] = '\0';
+        strncpy(npc->name, "Balthus der Gelehrte", sizeof(npc->name) - 1);
+        npc->name[sizeof(npc->name) - 1] = '\0';
         strncpy(npc->dialog,
             "Mit diesem Schluessel kann ich die alte Truhe oeffnen! "
             "Hier ist das Amulett. Geh nach NORDWESTEN zur weisen Frau!",
-            255);
-        npc->dialog[255] = '\0';
-        strncpy(npc->requires_item, "Schluessel", 31);
-        npc->requires_item[31] = '\0';
-        strncpy(npc->gives_item, "Amulett", 31);
-        npc->gives_item[31] = '\0';
-        strncpy(npc->next_npc, "Elara (im Nordwesten)", 31);
-        npc->next_npc[31] = '\0';
+            sizeof(npc->dialog) - 1);
+        npc->dialog[sizeof(npc->dialog) - 1] = '\0';
+        strncpy(npc->requires_item, "Schluessel", sizeof(npc->requires_item) - 1);
+        npc->requires_item[sizeof(npc->requires_item) - 1] = '\0';
+        strncpy(npc->gives_item, "Amulett", sizeof(npc->gives_item) - 1);
+        npc->gives_item[sizeof(npc->gives_item) - 1] = '\0';
+        strncpy(npc->next_npc, "Elara (im Nordwesten)", sizeof(npc->next_npc) - 1);
+        npc->next_npc[sizeof(npc->next_npc) - 1] = '\0';
     }
 
     /* =========================================================
@@ -102,15 +102,15 @@ void quest_init(Node *entities)
     npc = find_npc_by_sprite(entities, "npc4");
     if (npc != NULL)
     {
-        strncpy(npc->name, "Elara die Weise", 31);
-        npc->name[31] = '\0';
+        strncpy(npc->name, "Elara die Weise", sizeof(npc->name) - 1);
+        npc->name[sizeof(npc->name) - 1] = '\0';
         strncpy(npc->dialog,
             "Das Amulett! Damit ist die Prophezeiung erfuellt. "
             "Du hast den alten Wald von seinem Fluch befreit. Danke, Held!",
-            255);
-        npc->dialog[255] = '\0';
-        strncpy(npc->requires_item, "Amulett", 31);
-        npc->requires_item[31] = '\0';
+            sizeof(npc->dialog) - 1);
+        npc->dialog[sizeof(npc->dialog) - 1] = '\0';
+        strncpy(npc->requires_item, "Amulett", sizeof(npc->requires_item) - 1);
+        npc->requires_item[sizeof(npc->requires_item) - 1] = '\0';
         /* Kein next_npc - Ende der Quest */
     }
 }

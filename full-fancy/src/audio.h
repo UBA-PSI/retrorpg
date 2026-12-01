@@ -5,8 +5,8 @@
  * Einfaches Interface fuer das Audio-System:
  * audio_play_sfx("name") und audio_play_music("name") aufrufen.
  *
- * HINWEIS: Audio ist nur in der raylib-Version verfuegbar.
- * In der ASCII-Version wird Audio automatisch deaktiviert.
+ * HINWEIS: Der Ton läuft über raylib. Gibt es kein Audio-Gerät, bleibt das
+ * Spiel stumm, läuft aber weiter.
  */
 
 #ifndef AUDIO_H
@@ -43,6 +43,8 @@ void audio_update(void);
  *
  * Verfügbare Tracks:
  * - "overworld" - Hauptwelt-Musik
+ * - "battle"    - Kampf-Musik
+ * - "victory"   - Sieges-Musik
  *
  * @param name Name des Musik-Tracks (ohne Pfad/Extension)
  */
@@ -84,7 +86,7 @@ void audio_set_sfx_volume(float vol);
 /**
  * @brief Aktiviert/Deaktiviert Audio komplett
  *
- * Nützlich für die ASCII-Version oder wenn kein Audio-Device verfügbar.
+ * Zum Stummschalten (Taste M) oder wenn kein Audio-Gerät verfügbar ist.
  *
  * @param enabled true = Audio an, false = Audio aus
  */

@@ -26,23 +26,15 @@ void dialog_init(void)
     current_dialog.active = false;
     current_dialog.text[0] = '\0';
     current_dialog.speaker[0] = '\0';
-    current_dialog.timer = 0;
 }
 
 void dialog_show(const char *speaker, const char *text)
 {
     current_dialog.active = true;
-    strncpy(current_dialog.speaker, speaker, 31);
-    current_dialog.speaker[31] = '\0';
+    strncpy(current_dialog.speaker, speaker, sizeof(current_dialog.speaker) - 1);
+    current_dialog.speaker[sizeof(current_dialog.speaker) - 1] = '\0';
     strncpy(current_dialog.text, text, DIALOG_MAX_LENGTH - 1);
     current_dialog.text[DIALOG_MAX_LENGTH - 1] = '\0';
-    current_dialog.timer = DIALOG_DISPLAY_TIME;
-}
-
-void dialog_update(void)
-{
-    /* Dialog bleibt aktiv bis SPACE gedrückt wird - kein Timer mehr */
-    /* Diese Funktion ist jetzt leer, aber bleibt für API-Kompatibilität */
 }
 
 void dialog_close(void)
@@ -50,7 +42,6 @@ void dialog_close(void)
     current_dialog.active = false;
     current_dialog.text[0] = '\0';
     current_dialog.speaker[0] = '\0';
-    current_dialog.timer = 0;
 }
 
 bool dialog_is_active(void)
@@ -89,8 +80,8 @@ void player_add_item(Player *player, const char *item_name)
     InventoryItem *item = malloc(sizeof(InventoryItem));
     if (item == NULL) return;
 
-    strncpy(item->name, item_name, 31);
-    item->name[31] = '\0';
+    strncpy(item->name, item_name, sizeof(item->name) - 1);
+    item->name[sizeof(item->name) - 1] = '\0';
 
     /* Zur LinkedList hinzufügen */
     add_to_list(&player->inventory, item);

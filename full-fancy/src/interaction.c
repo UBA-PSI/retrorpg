@@ -68,8 +68,8 @@ static Entity* find_entity_at(Node *entities, int x, int y)
  * - Ohne Schwert: Spieler stirbt (alive = false)
  *
  * NPC-KOLLISION:
- * - Aktuell: Nichts (Spieler kann durch NPCs laufen)
- * - Erweiterung: Dialog-System
+ * - Kommt nicht vor: NPCs blockieren den Weg (is_npc_at in game.c)
+ * - Gesprochen wird mit der Aktionstaste (dialog_interact_npc in dialog.c)
  *
  * @param player Pointer auf den Spieler
  * @param entities Pointer auf den Listenhead-Pointer (kann modifiziert werden!)
@@ -113,11 +113,11 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
              * Item aus der Liste entfernen
              *
              * WICHTIG: Reihenfolge beachten!
-             * 1. Aus Liste entfernen (delete_from_list)
+             * 1. Aus der Liste aushängen (delete_from_list)
              * 2. Speicher freigeben (free_entity)
              *
-             * Wenn wir erst free aufrufen, würde delete_from_list
-             * auf ungültigen Speicher zugreifen!
+             * Andersherum würde die Liste kurz auf freigegebenen Speicher
+             * zeigen. Nach free_entity(e) fassen wir e nicht mehr an.
              */
             delete_from_list(entities, e);
             free_entity(e);
@@ -154,14 +154,11 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
 
         case ENTITY_NPC:
             /*
-             * NPC-Kollision
-             *
-             * Aktuell passiert nichts.
-             * Hier könnte man später ein Dialog-System einbauen:
-             *
-             * - Dialog-Text basierend auf NPC-Typ anzeigen
-             * - Quest-System
-             * - Händler-Interface
+             * NPC: hier ist nichts zu tun. Der Spieler kann nicht auf dem
+             * Feld eines NPCs stehen: game_update() prüft das vorher mit
+             * is_npc_at() und dreht die Figur nur um. Gesprochen wird mit
+             * der Aktionstaste (dialog_interact_npc in dialog.c). Der case
+             * steht hier, damit der switch alle drei Entity-Typen nennt.
              */
             break;
     }

@@ -7,7 +7,7 @@
  *
  * VORAUSSETZUNG:
  *   - macOS: brew install raylib
- *   - Linux: apt install libraylib-dev
+ *   - Linux: bash tools/install-raylib-linux.sh (baut raylib aus den Quellen)
  *
  * KOMPILIEREN:
  *   make raylib
@@ -27,18 +27,21 @@
  *
  * - Diese Version zeigt hübsche Sprites (falls vorhanden)
  * - Ohne Sprites werden farbige Rechtecke als Fallback gezeichnet
- * - Der Game Loop ist identisch zur ASCII-Version
+ * - Der Game Loop kennt raylib nicht: Er ruft nur get_input(), game_update() und render_frame() auf.
+ *   Dieselbe Schleife läuft in simple/ mit einem Terminal-Frontend.
  */
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 #include "game.h"
 
 /**
  * Hauptfunktion - Einstiegspunkt des Programms.
  *
- * Der Game Loop ist identisch zur ASCII-Version - nur das
- * Rendering ist unterschiedlich (dank der Abstraktion durch
- * render_init/render_frame/render_cleanup).
+ * Der Game Loop kennt raylib nicht: Er ruft nur get_input(), game_update()
+ * und render_frame() auf. Dieselbe Schleife läuft in simple/ mit einem
+ * Terminal-Frontend.
  *
  * @param argc Anzahl der Kommandozeilen-Argumente (nicht verwendet)
  * @param argv Array der Argumente (nicht verwendet)
@@ -55,6 +58,13 @@ int main(int argc, char *argv[])
      * =========================================================================
      */
 
+    /*
+     * Zufallsgenerator EINMAL starten. time(NULL) ist die aktuelle Uhrzeit
+     * in Sekunden: so laufen die Gegner bei jedem Start anders.
+     * Ohne srand() liefert rand() bei jedem Start dieselbe Folge.
+     */
+    srand((unsigned int)time(NULL));
+
     /* WALK-BEGIN: main-init */
     Game game;
 
@@ -62,7 +72,7 @@ int main(int argc, char *argv[])
     if (!game_init(&game))
     {
         fprintf(stderr, "Fehler: Spiel konnte nicht initialisiert werden.\n");
-        fprintf(stderr, "Stelle sicher, dass assets/maps/samplemap.emap existiert.\n");
+        fprintf(stderr, "Starten Sie das Spiel im Ordner full-fancy/; den gesuchten Pfad nennt die Meldung oben.\n");
         return 1;
     }
 

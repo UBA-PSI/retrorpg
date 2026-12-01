@@ -20,9 +20,6 @@
 /** Maximale Länge eines Dialog-Textes */
 #define DIALOG_MAX_LENGTH 256
 
-/** Wie lange ein Dialog angezeigt wird (in Frames, 60 FPS) */
-#define DIALOG_DISPLAY_TIME 180
-
 /**
  * @brief Dialog-Zustand
  */
@@ -30,7 +27,6 @@ typedef struct {
     bool active;                    /* Dialog aktiv? */
     char text[DIALOG_MAX_LENGTH];   /* Aktueller Text */
     char speaker[32];               /* Name des Sprechers */
-    int timer;                      /* Countdown bis Dialog verschwindet */
 } DialogState;
 
 /**
@@ -50,13 +46,6 @@ void dialog_init(void);
  * @param text Dialog-Text
  */
 void dialog_show(const char *speaker, const char *text);
-
-/**
- * @brief Aktualisiert den Dialog-Timer
- *
- * Muss jeden Frame aufgerufen werden.
- */
-void dialog_update(void);
 
 /**
  * @brief Schließt den Dialog sofort

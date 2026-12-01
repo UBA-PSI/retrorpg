@@ -5,7 +5,7 @@
  * Diese Datei enthaelt alle gemeinsamen Typen und Funktionen fuer das Spiel.
  * Sie ist das Herzstueck des Frameworks und wird von allen anderen Modulen verwendet.
  *
- * - Dieses Framework trennt Spiellogik von Rendering (zwei separate Frontends)
+ * - Dieses Framework trennt Spiellogik von Rendering (das Frontend ist austauschbar)
  * - Die Kamera folgt dem Spieler und zeigt nur einen Ausschnitt der Welt
  * - Entities (NPCs, Gegner, Items) werden in einer verketteten Liste verwaltet
  */
@@ -58,13 +58,13 @@ typedef struct {
  * =============================================================================
  * INPUT
  * =============================================================================
- * Abstrakte Eingabe-Struktur, die von beiden Frontends befüllt wird.
+ * Abstrakte Eingabe-Struktur, die vom Frontend befüllt wird.
  */
 
 /**
  * @brief Eingabe-Struktur für Spielersteuerung
  *
- * Diese Struktur wird von den Frontends befüllt und enthält alle
+ * Diese Struktur wird vom Frontend befüllt und enthält alle
  * möglichen Spielereingaben. Die Spiellogik arbeitet nur mit dieser
  * Struktur und ist dadurch Frontend-unabhängig.
  */
@@ -165,8 +165,8 @@ void camera_center_on(GameCamera *cam, Player *player, Map *map);
  * =============================================================================
  * RENDER-INTERFACE
  * =============================================================================
- * Diese Funktionen müssen von den Frontends implementiert werden.
- * Sie sind in render_raylib.c bzw. render_ascii.c definiert.
+ * Jedes Frontend muss diese Funktionen implementieren. In full-fancy gibt es
+ * nur render_raylib.c; ein Terminal-Frontend (render_ascii.c) liegt in simple/shared/.
  */
 
 /* WALK-BEGIN: render-interface */
@@ -175,7 +175,7 @@ void camera_center_on(GameCamera *cam, Player *player, Map *map);
  *
  * Wird einmal beim Spielstart aufgerufen.
  * - raylib: Öffnet Fenster, lädt Texturen
- * - ASCII: Konfiguriert Terminal (Raw-Mode, etc.)
+ * - Terminal (simple/): schaltet das Terminal um
  */
 void render_init(void);
 
@@ -193,7 +193,7 @@ void render_frame(Game *game);
  *
  * Wird beim Spielende aufgerufen.
  * - raylib: Schließt Fenster, gibt Texturen frei
- * - ASCII: Stellt Terminal-Modus wieder her
+ * - Terminal (simple/): stellt das Terminal wieder her
  */
 void render_cleanup(void);
 

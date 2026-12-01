@@ -30,7 +30,7 @@ Der Ausschnitt ist der Text *zwischen* den beiden Marker-Zeilen.
 | game.c | `map-path` | `#ifndef MAP_PATH ... #endif` und `ENTITIES_PATH` |
 | game.c | `game-init-load` | `map_load` bis `load_entities` in `game_init` |
 | game.c | `game-update-move` | ab `int dx = 0, dy = 0;` der ganze Bewegungsblock (`if (dx != 0 \|\| dy != 0) { ... }`) |
-| game.c | `game-cleanup` | `game_cleanup()` |
+| game.c | `game-cleanup` | `game_cleanup()`: gibt Figuren, Partikel, Inventar und Karten-Speicher frei (wird auch vom Neustart benutzt) |
 | game.c | `is-npc-at` | *zusätzlich:* `is_npc_at()`, die einfachste Listen-Schleife (`while`, Cast von `curr->data`) |
 | map.h | `tiletype-enum` | `typedef enum { ... } TileType;` |
 | map.h | `map-struct` | `typedef struct { ... } Map;` (ganzes Struct, auch die .emap-Felder) |
@@ -60,7 +60,7 @@ Der Ausschnitt ist der Text *zwischen* den beiden Marker-Zeilen.
 | render_raylib.c | `get-input-move` | Cooldown, die vier `IsKeyDown`-Zweige und der Schritt-Sound-Block |
 | render_raylib.c | `step-sound` | nur der Block `if (moved) { ... }` (enthält `audio_play_sfx("step")`) |
 | render_raylib.c | `init-window` | `SetConfigFlags`, `InitWindow`, `SetTargetFPS(60)`, `load_all_sprites()`, `audio_init()`, `audio_play_music("overworld")` |
-| render_raylib.c | `render-frame-audio` | `void render_frame(Game *game)`, `{` und das `#ifdef USE_RAYLIB_AUDIO`-Stück mit `audio_update();` |
+| render_raylib.c | `render-frame-audio` | `void render_frame(Game *game)`, `{` und der Aufruf `audio_update();` mit Kommentar |
 | render_raylib.c | `render-order` | von `/* 1. Map rendern */` bis `draw_player(...)`: Karte, Figuren, Spieler |
 | render_raylib.c | `draw-map-loop` | die verschachtelte Schleife über die sichtbaren Kacheln (ASCII-Karten) |
 | render_raylib.c | `draw-entities-loop` | die Schleife, die alle Entities zeichnet (`while`, nicht `for`) |

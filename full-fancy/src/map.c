@@ -441,16 +441,16 @@ bool map_load(Map *map, const char *filename)
             continue;
         }
 
-        /* Maximale Breite tracken */
-        if (len > map->width)
-        {
-            map->width = len;
-        }
-
-        /* Breite auf Maximum begrenzen */
+        /* Zu lange Zeilen kappen (mehr passt nicht ins Array) */
         if (len > MAX_MAP_WIDTH)
         {
             len = MAX_MAP_WIDTH;
+        }
+
+        /* Die längste Zeile bestimmt die Breite der Karte */
+        if (len > map->width)
+        {
+            map->width = len;
         }
 
         /* Jedes Zeichen in der Zeile verarbeiten */

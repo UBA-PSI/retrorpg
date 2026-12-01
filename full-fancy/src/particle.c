@@ -206,9 +206,9 @@ void particles_update(Node **particles)
         p->vy += p->gravity;
         p->life--;
 
-        /* 3. Abgelaufen? Dann aus der Liste nehmen und freigeben.
-         *    Reihenfolge wie bei den Entities: erst aus der Liste,
-         *    dann free() auf die Daten. */
+        /* 3. Abgelaufen? Erst aus der Liste aushängen, dann freigeben
+         *    (wie bei den Entities). So zeigt die Liste nie auf
+         *    freigegebenem Speicher; p wird danach nicht mehr benutzt. */
         if (p->life <= 0)
         {
             delete_from_list(particles, p);

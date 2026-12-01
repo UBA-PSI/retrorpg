@@ -86,7 +86,7 @@ void add_to_list(Node **list, void *data);
  * Löscht ein Element aus der Liste.
  *
  * WICHTIG: Diese Funktion gibt NUR den Node frei, NICHT die Daten!
- * Die Daten müssen vorher separat freigegeben werden.
+ * Die Daten gibt der Aufrufer danach frei (erst aushängen, dann freigeben).
  *
  * @param list Pointer auf den Listenhead-Pointer
  * @param target Pointer auf die zu löschenden Daten (zum Vergleichen)

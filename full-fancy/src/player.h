@@ -28,7 +28,7 @@
  * @brief Blickrichtung des Spielers
  *
  * Die Blickrichtung bestimmt:
- * - Welches Sprite gerendert wird (z.B. player_up.png)
+ * - Welche Zeile des Sprite-Sheets gezeichnet wird (get_char_sprite_rect)
  * - In welche Richtung der Spieler schaut (für Interaktionen)
  *
  * Die Werte sind so gewählt, dass sie als Array-Index verwendet werden können.

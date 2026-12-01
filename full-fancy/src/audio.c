@@ -4,24 +4,13 @@
  *
  * Verwendet raylib's Audio-Funktionen für Musik-Streaming und Sound-Effekte.
  * Alle Audio-Dateien werden aus dem ../audio/ Verzeichnis geladen.
- *
- * HINWEIS: In der ASCII-Version (ohne raylib) werden Stub-Funktionen verwendet.
  */
 
 #include "audio.h"
-
-/* Prüfen ob raylib verfügbar ist (wird bei raylib-Builds gesetzt) */
-#if defined(__APPLE__) || defined(__linux__)
-#include <dlfcn.h>
-#endif
-
-/* Raylib nur einbinden wenn wir die raylib-Version bauen */
-#ifdef USE_RAYLIB_AUDIO
 #include "raylib.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <time.h>
 
 /* Pfade zu den Audio-Dateien */
 #ifdef PLATFORM_WEB
@@ -113,9 +102,6 @@ void audio_init(void)
     if (audio_initialized) return;
 
     printf("Audio: Initialisiere...\n");
-
-    /* Zufallsgenerator für Sound-Variation initialisieren */
-    srand((unsigned int)time(NULL));
 
     InitAudioDevice();
 
@@ -364,24 +350,3 @@ bool audio_is_enabled(void)
 {
     return audio_enabled && audio_initialized;
 }
-
-#else /* USE_RAYLIB_AUDIO nicht definiert -> Stub-Funktionen */
-
-/*
- * =============================================================================
- * STUB-FUNKTIONEN (für ASCII-Version ohne raylib)
- * =============================================================================
- */
-
-void audio_init(void) { }
-void audio_cleanup(void) { }
-void audio_update(void) { }
-void audio_play_music(const char *name) { (void)name; }
-void audio_stop_music(void) { }
-void audio_set_music_volume(float vol) { (void)vol; }
-void audio_play_sfx(const char *name) { (void)name; }
-void audio_set_sfx_volume(float vol) { (void)vol; }
-void audio_set_enabled(bool enabled) { (void)enabled; }
-bool audio_is_enabled(void) { return false; }
-
-#endif /* USE_RAYLIB_AUDIO */

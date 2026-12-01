@@ -171,11 +171,14 @@ bool load_entities(Node **entities, const char *filename)
                 /*
                  * Entity zur Liste hinzufügen
                  *
-                 * add_to_list() nimmt:
-                 * - &entities: Adresse des Listenhead-Pointers
+                 * add_to_list() bekommt:
+                 * - entities: die Adresse des Listenkopfs. entities ist hier
+                 *   schon ein Node ** (Parameter von load_entities), deshalb
+                 *   steht kein & davor. Der Aufrufer schreibt &game->entities.
                  * - e: Pointer auf die Daten (unsere Entity)
                  *
-                 * Nach dem Aufruf ist e in der Liste gespeichert.
+                 * Jede neue Entity kommt VORNE in die Liste. Die Liste hat
+                 * deshalb die umgekehrte Reihenfolge der Datei.
                  */
                 add_to_list(entities, e);
                 count++;

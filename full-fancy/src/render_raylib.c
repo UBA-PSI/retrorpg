@@ -27,10 +27,7 @@
 #include "list.h"
 #include "dialog.h"
 #include "particle.h"
-
-#ifdef USE_RAYLIB_AUDIO
 #include "audio.h"
-#endif
 
 /*
  * =============================================================================
@@ -1493,11 +1490,9 @@ void render_init(void)
     /* Sprites laden */
     load_all_sprites();
 
-#ifdef USE_RAYLIB_AUDIO
     /* Audio initialisieren und Musik starten */
     audio_init();
     audio_play_music("overworld");
-#endif
     /* WALK-END: init-window */
 
 #ifdef PLATFORM_WEB
@@ -1514,23 +1509,20 @@ void render_init(void)
 /**
  * Rendert einen kompletten Frame.
  *
- * Reihenfolge:
- * 1. BeginDrawing()
- * 2. Hintergrund löschen
- * 3. Map-Tiles
- * 4. Entities
- * 5. Spieler
- * 6. UI/Status
- * 7. Dialog-Box (über allem)
- * 8. EndDrawing()
+ * Reihenfolge (wer später zeichnet, liegt obenauf):
+ * 0. Musik füttern (audio_update), Zähler, weiche Bewegung, BeginDrawing
+ * 1. Map
+ * 2. Entities
+ * 3. Spieler; 3a obere Kartenschichten, 3b Partikel, 3c Debug-Overlay, 3d SPACE-Hinweis
+ * 4. UI: Sieg-/Game-Over-Banner oder Statusleiste; 4b Listen-Overlay
+ * 5. Dialog-Box (über allem)
+ * Danach wird das Bild auf Fenstergröße skaliert (EndDrawing).
  */
 /* WALK-BEGIN: render-frame-audio */
 void render_frame(Game *game)
 {
-#ifdef USE_RAYLIB_AUDIO
     /* Audio-Stream updaten (für Musik) */
     audio_update();
-#endif
 /* WALK-END: render-frame-audio */
 
     /* Zeitbasis und Animation-Timer updaten */
@@ -1849,9 +1841,7 @@ void render_frame(Game *game)
  */
 void render_cleanup(void)
 {
-#ifdef USE_RAYLIB_AUDIO
     audio_cleanup();
-#endif
     UnloadRenderTexture(render_target);
     unload_all_sprites();
     CloseWindow();
@@ -1962,9 +1952,7 @@ Input get_input(void)
         /* Schritt-Sound bei Bewegung */
         if (moved)
         {
-#ifdef USE_RAYLIB_AUDIO
             audio_play_sfx("step");
-#endif
             player_is_moving = true;
             player_idle_counter = 10;  /* 10 Frames bewegend bleiben */
         }
