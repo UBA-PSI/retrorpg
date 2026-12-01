@@ -120,6 +120,20 @@ Fix: `-sSTACK_SIZE=2MB` (Faktor 4 über dem gemessenen Minimum) und `-sALLOW_MEM
 - **Ungetestet**: im echten Image `ghcr.io/inf-zone/codespace` (x86_64, Benutzer ohne root, `sudo`), Start des Fensters unter Xvfb/noVNC, Windows/WSL.
 - noVNC überträgt keinen Ton. Ton im Container: `tools/web/build-all.sh --out full-fancy/web-dist`, dann `make serve` und im Browser des eigenen Rechners über den weitergeleiteten Port die Testseite `shell-test.html` öffnen (`make web && make serve` allein zeigt nur eine Verzeichnisliste, es fehlt eine `index.html`; setzt emscripten und eine Web-raylib im Image voraus, ungetestet; Vorschlag in `retrorpg-walkthrough/vorschlag-devcontainer-ton.md` im Materialrepo).
 
+
+## 9a. Linux-Desktop (Ubuntu, Debian, Fedora)
+
+`tools/install-raylib-linux.sh` installiert per apt (Ubuntu, Debian, Linux Mint, Pop!_OS, WSL) oder dnf (Fedora) clang,
+git, pkg-config und die Entwicklungspakete für OpenGL, X11 und ALSA und baut dann raylib 6.2. `clang` gehört dazu, weil das
+Makefile `CC = clang` setzt und `build-essential` nur gcc mitbringt. Fedora sucht `.pc`-Dateien nicht unter `/usr/local`;
+das Skript legt dann einen Link nach `/usr/lib64/pkgconfig`.
+
+- **Getestet** in Docker (arm64): `ubuntu:24.04`, `debian:13`, `fedora:43`: Skript läuft durch, `make raylib` baut ohne Warnung.
+  In `ubuntu:24.04` mit `xvfb-run` gestartet: Fenster und OpenGL (Mesa) laufen, das Spiel lädt alle Texturen.
+- **Ton** nativ: raylib (miniaudio) spricht ALSA, PulseAudio und PipeWire an; auf einem echten Desktop sollte es also klingen.
+  Ungetestet, weil der Docker-Container keine Soundkarte hat.
+- **Wayland** (Standard bei Ubuntu und Fedora): Das Fenster läuft über XWayland, ungetestet auf echter Hardware.
+
 ## 10. Tests, die gelaufen sind
 
 - `walkthrough/check.sh` (alles grün): Marker je Tag; nativer Build und Web-Build je Tag ohne Warnungen; jede `zusatz.patch` baut; `kap0` und alle Varianten-Patches wenden an und bauen; `git diff walk-00 walk-04` enthält nur erwartete Dateien.

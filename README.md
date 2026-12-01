@@ -43,7 +43,7 @@ make simple-raylib-ref    # raylib mit Referenz-Implementierung
 
 Voraussetzung für raylib:
 - **macOS:** `brew install raylib`
-- **Linux:** `apt install libraylib-dev`
+- **Linux** (Ubuntu, Debian, Linux Mint, Fedora, WSL): `bash tools/install-raylib-linux.sh` (installiert clang und baut raylib aus den Quellen; `libraylib-dev` gibt es nicht in jeder Version)
 
 ```bash
 make full                 # raylib mit Quest-System, Dialogen, Enemy-AI

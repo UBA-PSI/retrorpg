@@ -19,7 +19,8 @@ Zum interaktiven Walkthrough (Webseite im Website-Repo, freiwillig) gehören in 
   Prüfung: `walkthrough/check-markers.py`).
 - Nativ gibt es zusätzlich `make raylib KARTE=ascii` (kleine Textkarte `assets/maps/walk_karte.txt`) und
   `make raylib EXTRA_DEFS=-DMOVE_DELAY=4`.
-- `tools/install-raylib-linux.sh` baut raylib aus den Quellen (Ubuntu 26.04 hat kein `libraylib-dev`).
+- `tools/install-raylib-linux.sh` installiert clang und die Entwicklungspakete (apt oder dnf) und baut raylib aus den Quellen
+  (Ubuntu 26.04 hat kein `libraylib-dev`). Getestet in Docker: Ubuntu 24.04, Debian 13, Fedora 43, Kurs-Image.
 
 ## Bauen (nativ, macOS)
 

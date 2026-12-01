@@ -29,7 +29,8 @@ git diff walk-01 walk-02          # Musterlösung von Kapitel 2 ansehen
 git checkout walk-00 -- .         # Dateien auf den Startstand zurücksetzen (eigene Änderungen gehen verloren!)
 ```
 
-Bauen und starten (Mac mit `brew install raylib`, oder Linux mit installiertem raylib):
+Bauen und starten (Mac mit `brew install raylib`; unter Linux, also Ubuntu, Debian, Linux Mint, Fedora oder WSL, einmalig
+`bash tools/install-raylib-linux.sh`):
 
 ```bash
 cd full-fancy

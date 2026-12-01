@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Baut und installiert raylib aus den Quellen (Linux, z.B. Kurs-Container / Codespace).
+# Baut und installiert raylib aus den Quellen (Linux: Ubuntu, Debian, Linux Mint, WSL, Fedora,
+# Kurs-Container / Codespace). Installiert vorher Compiler (clang) und Entwicklungspakete.
 #
 #   tools/install-raylib-linux.sh [VERSION]     (Standard: 6.2)
 #
@@ -18,12 +19,20 @@ SUDO=""; [ "$(id -u)" != 0 ] && SUDO="sudo"
 BUILD="$(mktemp -d "${TMPDIR:-/tmp}/raylib-build.XXXXXX")"
 trap 'rm -rf "$BUILD"' EXIT
 
-echo "== Abhaengigkeiten (Compiler, X11, OpenGL) =="
-if command -v apt-get >/dev/null; then
+echo "== Abhaengigkeiten (Compiler, X11, OpenGL, Ton) =="
+if command -v apt-get >/dev/null; then          # Ubuntu, Debian, Linux Mint, Pop!_OS, WSL
   $SUDO apt-get update -qq
   $SUDO apt-get install -y --no-install-recommends \
-    build-essential git ca-certificates pkg-config \
+    build-essential clang git ca-certificates pkg-config \
     libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libasound2-dev
+elif command -v dnf >/dev/null; then            # Fedora
+  $SUDO dnf install -y \
+    make gcc clang git pkgconf-pkg-config \
+    mesa-libGL-devel libX11-devel libXrandr-devel libXinerama-devel libXcursor-devel libXi-devel alsa-lib-devel
+else
+  echo "Unbekannte Paketverwaltung: Bitte Compiler (clang), git, pkg-config sowie die Entwicklungspakete"
+  echo "fuer OpenGL, X11 (Xrandr, Xinerama, Xcursor, Xi) und ALSA selbst installieren. Weiter in 5 Sekunden."
+  sleep 5
 fi
 
 echo "== raylib $VERSION holen und bauen =="
@@ -48,6 +57,12 @@ Libs: -L\${libdir} -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 Cflags: -I\${includedir}
 EOF
 $SUDO ldconfig 2>/dev/null || true
+# Manche Distributionen (z.B. Fedora) suchen pkg-config-Dateien nicht unter /usr/local.
+if ! pkg-config --exists raylib 2>/dev/null; then
+  for d in /usr/lib64/pkgconfig /usr/lib/pkgconfig /usr/share/pkgconfig; do
+    if [ -d "$d" ]; then $SUDO ln -sf /usr/local/lib/pkgconfig/raylib.pc "$d/raylib.pc"; break; fi
+  done
+fi
 
 echo
 echo "Fertig. Test:  pkg-config --modversion raylib   ->  $(pkg-config --modversion raylib 2>/dev/null || echo '(pkg-config nicht gefunden)')"
