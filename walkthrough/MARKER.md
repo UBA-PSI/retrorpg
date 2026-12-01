@@ -57,6 +57,7 @@ Der Ausschnitt ist der Text *zwischen* den beiden Marker-Zeilen.
 | list.c | `delete-from-list` | `delete_from_list()` |
 | list.c | `free-list` | `free_list()` |
 | interaction.c | `pickup` | `case ENTITY_ITEM:` bis `break;` (Schwert, `audio_play_sfx("pickup")`, `delete_from_list`, `free_entity`) |
+| interaction.c | `enemy-contact` | Kapitel 5: `case ENTITY_ENEMY:` bis `break;` in `check_player_collision` (Kontakt mit einem Gegner) |
 | interaction.c | `enemy-killed` | in `player_attack`: der Block `if (e->hp <= 0) { ... delete_from_list ... free_entity }` |
 | enemy_ai.c | `behavior-table` | `BehaviorEntry` und `behavior_table[]` |
 | render_raylib.c | `move-delay` | `#ifndef MOVE_DELAY ... #endif` |

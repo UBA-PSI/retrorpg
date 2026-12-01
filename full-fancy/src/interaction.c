@@ -124,6 +124,7 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
             break;
         /* WALK-END: pickup */
 
+        /* WALK-BEGIN: enemy-contact */
         case ENTITY_ENEMY:
             /*
              * GEGNER-Kollision
@@ -151,6 +152,7 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
                 player->alive = false;
             }
             break;
+        /* WALK-END: enemy-contact */
 
         case ENTITY_NPC:
             /*

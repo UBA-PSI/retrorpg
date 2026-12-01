@@ -28,7 +28,7 @@ ERWARTET = {
     "entity_loader.c": ["load-loop", "parse-line"],
     "list.h": ["node-struct"],
     "list.c": ["add-to-list", "delete-from-list", "free-list"],
-    "interaction.c": ["pickup", "enemy-killed"],
+    "interaction.c": ["pickup", "enemy-contact", "enemy-killed"],
     "enemy_ai.c": ["behavior-table"],
 }
 
