@@ -15,6 +15,7 @@ Jeder Tag ist ein Stand des Spiels:
 | `walk-02` | nach Kapitel 2: eigene Insel in `walk_karte.txt`, anderer Busch für `TILE_TREE` |
 | `walk-03` | nach Kapitel 3: `int steps` im `Player`, Anzeige im HUD |
 | `walk-04` | nach Kapitel 4: `count_enemies()`, Anzeige im HUD |
+| `walk-05` | nach Kapitel 5 (Teil 1): Kampf mit Leben (`hp`), Unverwundbarkeit (`hurt_timer`) und Rückstoß |
 
 Kapitel 0 hat **keinen** Tag (siehe unten).
 
@@ -56,19 +57,33 @@ git checkout walk-01
 git apply walkthrough/kap1/zusatz.patch
 ```
 
+## Kapitel 5: Ihr eigenes Spiel
+
+Kapitel 5 hat zwei Teile.
+
+**Teil 1: eine Regel im fremden Spiel ändern** (`kap5/aufgabe.md`, Tag `walk-05`). Bis `walk-04` besiegt schon die Berührung mit Schwert
+einen Gegner sofort (`check_player_collision`, Zweig `ENTITY_ENEMY`, Marker `enemy-contact`); ohne Schwert endet das Spiel sofort. In
+`walk-05` kostet der Kontakt den **Spieler** ein Leben (`int hp`, `PLAYER_MAX_HP 3`), danach ist er kurz unverwundbar (`hurt_timer`,
+`HURT_DURATION 60`, der Spieler blinkt) und wird ein Feld zurückgestoßen (`knock_back`). Gegner schädigt nur noch der Schwerthieb
+(`player_attack`, Marker `enemy-killed`). Das HUD zeigt `Leben: N`. Bis zur Aufgabe nicht „reparieren“.
+
+**Teil 2: das Startgerüst** (`starter/`). Drei lauffähige Programme in je einer Datei (`stufe1.c` bis `stufe3.c`, `make stufe1` usw.,
+Details in `starter/README.md`): Fenster und Game Loop; Zustände, Kollision, Timer und Ton; Gegner als verkettete Liste.
+`stufe2.c` trägt Marker (`zustand`, `kollision`, `timer`) für die Webseite. Code ohne Compound Literals, `ton.ogg` ist CC0 (`starter/LIZENZ.txt`).
+
+**Werkstatt** (`werkstatt/`): kleine Karten auf Basis von `walk-05` (`herzen`, `heiltrank`, `facing-to-delta`), je ein Patch; siehe
+`werkstatt/README.md`.
+
 ## Ideen für spätere Kapitel
 
 Der Code ist an einigen Stellen absichtlich noch nicht „fertig“: Dort entstehen Übungen.
 
-- **Kampf (Kapitel 6):** Heute besiegt schon die Berührung mit Schwert einen Gegner sofort
-  (`check_player_collision`, Zweig `ENTITY_ENEMY`, ignoriert `hp`). Übung: so umbauen, dass nur
-  der Schwerthieb (`player_attack`) einen Lebenspunkt abzieht. Bis dahin nicht „reparieren“.
 - **`free_list` mit Funktionspointer:** `free_list(&liste, free_entity)` statt der dreifachen
   Aufräumschleife (Entities, Partikel, Inventar).
 - **Duplikate zusammenführen:** `find_entity_at` (statt `is_npc_at` und der Suchschleifen in
-  `game.c`/`render_raylib.c`) und `facing_to_delta` (statt vier gleicher `switch`).
+  `game.c`/`render_raylib.c`). `facing_to_delta` (statt vier gleicher `switch`) ist eine Werkstatt-Karte.
 - **Inventar als eigenes Modul** `inventory.c`/`inventory.h` (heute in `dialog.c`/`dialog.h`).
-- **Quest-Kette aus Daten** statt aus `quest.c` (Kapitel 5).
+- **Quest-Kette aus Daten** statt aus `quest.c`.
 - **`get_input` schließt den Dialog:** Das Frontend ändert Spielzustand. Gehört in `game_update`.
 - **`particles_update`:** Löschen mit `prev`-Zeiger statt `delete_from_list` (sucht jedes Mal von vorn).
 - **Loader robust machen:** Ein Tippfehler (`Enemy` statt `ENEMY`) wird heute stumm zum NPC;
@@ -76,6 +91,8 @@ Der Code ist an einigen Stellen absichtlich noch nicht „fertig“: Dort entste
 
 ## Weitere Dateien
 
+- `starter/`: Startgerüst für das eigene Spiel (Kapitel 5, Teil 2)
+- `werkstatt/`: Aufgabenkarten als Patches gegen `walk-05`
 - `varianten/`: Web-Varianten des Spiels (siehe `varianten.md`)
 - `MARKER.md`: Marker im Quellcode, aus denen die Webseite Code-Ausschnitte zieht
 - `BEFUNDE.md`: Technische Befunde zum Web-Build (für Betreuende)

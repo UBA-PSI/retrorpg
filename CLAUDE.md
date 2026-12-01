@@ -12,8 +12,11 @@ Zum interaktiven Walkthrough (Webseite im Website-Repo, freiwillig) gehören in 
   Voraussetzungen und Befunde: `walkthrough/BEFUNDE.md`. Der Spielcode bleibt gleich, Browser-Besonderheiten
   stehen nur in `#ifdef PLATFORM_WEB` (außerhalb der Marker).
 - **Varianten** (`walkthrough/varianten/`): Compiler-Flags und Patches für die Browser-Experimente.
-- **Checkpoints**: Tags `walk-00` bis `walk-04` (`walkthrough/tags.sh`), Aufgaben und Lösungen unter `walkthrough/kapN/`,
-  Beschreibung in `walkthrough/README.md`. `walkthrough/check.sh` baut alles durch.
+- **Checkpoints**: Tags `walk-00` bis `walk-05` (`walkthrough/tags.sh`), Aufgaben und Lösungen unter `walkthrough/kapN/`,
+  Beschreibung in `walkthrough/README.md`. `walkthrough/check.sh` baut alles durch (Tags, Startgerüst, Werkstatt).
+- **Kapitel 5** (eigenes Spiel): `walk-05` ist der Kampf-Umbau (Spieler hat `hp` und `hurt_timer`, Gegner stirbt nur im Schwerthieb).
+  `walkthrough/starter/` ist das Startgerüst (`stufe1.c` bis `stufe3.c`, `make stufe1`, Marker in `stufe2.c`),
+  `walkthrough/werkstatt/` sind Aufgabenkarten als Patches gegen `walk-05`.
 - **Marker** `/* WALK-BEGIN: name */ ... /* WALK-END: name */` im Quellcode liefern die Code-Ausschnitte der Webseite.
   **Marker nicht verschieben oder umbenennen, ohne die Webseite anzupassen** (Liste: `walkthrough/MARKER.md`,
   Prüfung: `walkthrough/check-markers.py`).

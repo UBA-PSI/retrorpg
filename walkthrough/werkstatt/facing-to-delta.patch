@@ -1,0 +1,136 @@
+diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
+index 5ca3236..e71e809 100644
+--- a/full-fancy/src/game.c
++++ b/full-fancy/src/game.c
+@@ -248,16 +248,10 @@ void game_update(Game *game, Input input)
+ 
+     if (input.action)
+     {
+-        int target_x = game->player.x;
+-        int target_y = game->player.y;
+-
+-        switch (game->player.facing)
+-        {
+-            case DIR_UP:    target_y--; break;
+-            case DIR_DOWN:  target_y++; break;
+-            case DIR_LEFT:  target_x--; break;
+-            case DIR_RIGHT: target_x++; break;
+-        }
++        int face_dx, face_dy;
++        facing_to_delta(game->player.facing, &face_dx, &face_dy);
++        int target_x = game->player.x + face_dx;
++        int target_y = game->player.y + face_dy;
+ 
+         /* Steht vor dem Spieler ein NPC? Dann sprechen ... */
+         bool talked = false;
+diff --git a/full-fancy/src/interaction.c b/full-fancy/src/interaction.c
+index 5fdff8a..c994e23 100644
+--- a/full-fancy/src/interaction.c
++++ b/full-fancy/src/interaction.c
+@@ -63,14 +63,10 @@ static Entity* find_entity_at(Node *entities, int x, int y)
+ static void knock_back(Player *player, Map *map, Node *entities)
+ {
+     /* Schritt entgegen der Blickrichtung */
+-    int dx = 0, dy = 0;
+-    switch (player->facing)
+-    {
+-        case DIR_UP:    dy = 1;  break;
+-        case DIR_DOWN:  dy = -1; break;
+-        case DIR_LEFT:  dx = 1;  break;
+-        case DIR_RIGHT: dx = -1; break;
+-    }
++    int dx, dy;
++    facing_to_delta(player->facing, &dx, &dy);
++    dx = -dx;
++    dy = -dy;
+ 
+     int new_x = player->x + dx;
+     int new_y = player->y + dy;
+@@ -242,14 +238,8 @@ void player_attack(Player *player, Map *map, Node **entities, Node **particles)
+     player->attack_timer = ATTACK_DURATION;
+ 
+     /* Richtung, in die der Spieler schaut, als Schritt (dx, dy) */
+-    int dx = 0, dy = 0;
+-    switch (player->facing)
+-    {
+-        case DIR_UP:    dy = -1; break;
+-        case DIR_DOWN:  dy = 1;  break;
+-        case DIR_LEFT:  dx = -1; break;
+-        case DIR_RIGHT: dx = 1;  break;
+-    }
++    int dx, dy;
++    facing_to_delta(player->facing, &dx, &dy);
+ 
+     Entity *e = find_entity_at(*entities, player->x + dx, player->y + dy);
+     if (e == NULL || e->type != ENTITY_ENEMY)
+diff --git a/full-fancy/src/player.c b/full-fancy/src/player.c
+index aba0be5..e399a2e 100644
+--- a/full-fancy/src/player.c
++++ b/full-fancy/src/player.c
+@@ -122,3 +122,20 @@ void player_move(Player *player, Map *map, int dx, int dy)
+      */
+ }
+ /* WALK-END: player-move */
++
++/*
++ * Blickrichtung als Schritt (dx, dy): ersetzt die vier gleichen switch-Blöcke
++ * in game.c, interaction.c (zweimal) und render_raylib.c.
++ */
++void facing_to_delta(Direction d, int *dx, int *dy)
++{
++    *dx = 0;
++    *dy = 0;
++    switch (d)
++    {
++        case DIR_UP:    *dy = -1; break;
++        case DIR_DOWN:  *dy = 1;  break;
++        case DIR_LEFT:  *dx = -1; break;
++        case DIR_RIGHT: *dx = 1;  break;
++    }
++}
+diff --git a/full-fancy/src/player.h b/full-fancy/src/player.h
+index daf2271..4514573 100644
+--- a/full-fancy/src/player.h
++++ b/full-fancy/src/player.h
+@@ -120,4 +120,17 @@ void player_init(Player *player, int start_x, int start_y);
+  */
+ void player_move(Player *player, Map *map, int dx, int dy);
+ 
++/**
++ * @brief Rechnet eine Blickrichtung in einen Schritt um
++ *
++ * DIR_UP liefert (0, -1), DIR_DOWN (0, 1), DIR_LEFT (-1, 0), DIR_RIGHT (1, 0).
++ * Zwei Ergebnisse gehen nicht als Rückgabewert, deshalb schreibt die Funktion
++ * über die Pointer dx und dy in die Variablen des Aufrufers.
++ *
++ * @param d Blickrichtung
++ * @param dx Ergebnis: Schritt in X-Richtung
++ * @param dy Ergebnis: Schritt in Y-Richtung
++ */
++void facing_to_delta(Direction d, int *dx, int *dy);
++
+ #endif /* PLAYER_H */
+diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
+index f7c1981..b7bc3a2 100644
+--- a/full-fancy/src/render_raylib.c
++++ b/full-fancy/src/render_raylib.c
+@@ -1670,15 +1670,10 @@ void render_frame(Game *game)
+     if (!dialog_is_active())
+     {
+         /* Position vor dem Spieler berechnen */
+-        int target_x = game->player.x;
+-        int target_y = game->player.y;
+-        switch (game->player.facing)
+-        {
+-            case DIR_UP:    target_y--; break;
+-            case DIR_DOWN:  target_y++; break;
+-            case DIR_LEFT:  target_x--; break;
+-            case DIR_RIGHT: target_x++; break;
+-        }
++        int face_dx, face_dy;
++        facing_to_delta(game->player.facing, &face_dx, &face_dy);
++        int target_x = game->player.x + face_dx;
++        int target_y = game->player.y + face_dy;
+ 
+         /* NPC an dieser Position suchen */
+         Node *npc_check = game->entities;

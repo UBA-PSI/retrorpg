@@ -4,8 +4,10 @@
 #   - natives `make raylib` je Tag, ohne mehr Warnungen als walk-00
 #   - Web-Build (Variante original) je Tag, wenn emsdk da ist (Option --no-web ueberspringt)
 #   - jede zusatz.patch auf ihrem Tag: baut nativ, ohne neue Warnungen
+#   - Startgeruest (walkthrough/starter): stufe1 bis stufe3 bauen mit -Werror
+#   - Werkstatt (walkthrough/werkstatt/*.patch) auf walk-05: Patch wendet an, baut, ohne neue Warnungen
 #   - kap0/loesung.patch und alle Varianten-Patches lassen sich anwenden und bauen
-#   - git diff walk-00 walk-04 enthaelt nur die erwarteten Dateien
+#   - git diff walk-00 walk-04 und walk-04 walk-05 enthalten nur die erwarteten Dateien
 # Voraussetzung: Tags existieren (walkthrough/tags.sh).
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -29,7 +31,7 @@ tree() { mkdir -p "$TMP/$2" && git archive "$1" | tar -x -C "$TMP/$2"; }
 
 echo "== Tags: Marker, nativer Build, Web-Build =="
 BASIS_WARN=""
-for T in walk-00 walk-01 walk-02 walk-03 walk-04; do
+for T in walk-00 walk-01 walk-02 walk-03 walk-04 walk-05; do
   git rev-parse --verify -q "$T^{commit}" >/dev/null || { fail "$T fehlt (walkthrough/tags.sh ausfuehren)"; continue; }
   tree "$T" "$T"
   python3 -I "$TMP/$T/walkthrough/check-markers.py" "$TMP/$T" >/dev/null && ok "$T Marker" || fail "$T Marker"
@@ -43,7 +45,7 @@ for T in walk-00 walk-01 walk-02 walk-03 walk-04; do
 done
 
 echo "== Zusatzaufgaben =="
-for N in 1 2 3 4; do
+for N in 1 2 3 4 5; do
   P="walkthrough/kap$N/zusatz.patch"
   if [ ! -f "$P" ]; then ok "kap$N: keine Zusatzaufgabe"; continue; fi
   tree "walk-0$N" "zusatz$N"
@@ -69,12 +71,35 @@ for P in walkthrough/varianten/*.patch; do
   else fail "Variante $V: Patch laesst sich nicht anwenden"; fi
 done
 
-echo "== Aenderungen walk-00 .. walk-04 =="
+echo "== Startgeruest =="
+tree walk-00 starter
+if (cd "$TMP/starter/walkthrough/starter" && make stufe1 stufe2 stufe3 EXTRA=-Werror >"$TMP/starter.log" 2>&1); then
+  ok "Startgeruest: stufe1, stufe2, stufe3 bauen ohne Warnungen (-Werror)"
+else fail "Startgeruest baut nicht (siehe $TMP/starter.log)"; fi
+
+echo "== Werkstatt (auf walk-05) =="
+for P in walkthrough/werkstatt/*.patch; do
+  [ -f "$P" ] || continue
+  V="$(basename "$P" .patch)"; tree walk-05 "w-$V"
+  if (cd "$TMP/w-$V" && git apply "$OLDPWD/$P"); then
+    if baue "$TMP/w-$V" w; then
+      [ "$WARN" -le "${BASIS_WARN:-0}" ] && ok "Werkstatt $V: Patch wendet an, baut nativ (Warnungen: $WARN)" || fail "Werkstatt $V: $WARN Warnungen"
+    else fail "Werkstatt $V baut nicht"; fi
+  else fail "Werkstatt $V: Patch laesst sich nicht auf walk-05 anwenden"; fi
+done
+
+echo "== Aenderungen walk-00 .. walk-05 =="
 ERWARTET="full-fancy/src/game.c full-fancy/src/game.h full-fancy/src/player.c full-fancy/src/player.h full-fancy/src/render_raylib.c assets/maps/walk_karte.txt"
 for F in $(git diff --name-only walk-00 walk-04); do
   case " $ERWARTET " in *" $F "*) ;; *) fail "unerwartete Datei im Diff: $F";; esac
 done
 [ "$FEHLER" = 0 ] && ok "nur erwartete Dateien: $(git diff --name-only walk-00 walk-04 | tr '\n' ' ')"
+ERWARTET5="full-fancy/src/interaction.c full-fancy/src/interaction.h full-fancy/src/game.c full-fancy/src/player.c full-fancy/src/player.h full-fancy/src/render_raylib.c"
+F5=0
+for F in $(git diff --name-only walk-04 walk-05); do
+  case " $ERWARTET5 " in *" $F "*) ;; *) fail "unerwartete Datei im Diff walk-04..walk-05: $F"; F5=1;; esac
+done
+[ "$F5" = 0 ] && ok "walk-04..walk-05: nur erwartete Dateien: $(git diff --name-only walk-04 walk-05 | tr '\n' ' ')"
 
 echo
 if [ "$FEHLER" = 0 ]; then echo "ALLES GRUEN"; else echo "$FEHLER FEHLER"; exit 1; fi
