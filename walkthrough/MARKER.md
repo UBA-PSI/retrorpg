@@ -17,6 +17,9 @@ Regeln:
   Marker-Zeilen im Ausschnitt weglassen.
 - **Nicht verschieben oder umbenennen, ohne die Webseite anzupassen.** `walkthrough/check-markers.py`
   prüft die Liste (Teil von `walkthrough/check.sh`).
+- **Erklärkommentare** (Zeilen mit „Neu:“) stehen teils innerhalb der Marker. Eine zusätzliche Zeile im Marker verschiebt die
+  `fokus=`/`zu=`-Nummern der Webseite; deshalb Kommentare lieber in bestehenden Zeilen erweitern oder ans Zeilenende hängen.
+  Absolute Zeilenangaben (`zeilen=`) stehen auf der Webseite für player.c, list.h und entities.txt.
 
 Der Ausschnitt ist der Text *zwischen* den beiden Marker-Zeilen.
 
@@ -32,7 +35,7 @@ Der Ausschnitt ist der Text *zwischen* den beiden Marker-Zeilen.
 | game.c | `game-update-move` | ab `int dx = 0, dy = 0;` der ganze Bewegungsblock (`if (dx != 0 \|\| dy != 0) { ... }`) |
 | game.c | `game-cleanup` | `game_cleanup()`: gibt Figuren, Partikel, Inventar und Karten-Speicher frei (wird auch vom Neustart benutzt) |
 | game.c | `is-npc-at` | *zusätzlich:* `is_npc_at()`, die einfachste Listen-Schleife (`while`, Cast von `curr->data`) |
-| map.h | `tiletype-enum` | `typedef enum { ... } TileType;` |
+| map.h | `tiletype-enum` | Erklärkommentar zu `enum` und `typedef enum { ... } TileType;` |
 | map.h | `map-struct` | `typedef struct { ... } Map;` (ganzes Struct, auch die .emap-Felder) |
 | map.c | `char-to-tile` | das `switch (c)` |
 | map.c | `map-load-ascii` | die `fgets`-Schleife, die `tiles[row][col]` füllt |

@@ -16,7 +16,7 @@
  * - HUD mit Item-Icons aus dem Tileset
  */
 
-#include <math.h>   /* sinf() für das Schweben der Items */
+#include <math.h>   /* Neu: Mathe-Funktionen: sinf() (Sinus) lässt die Items schweben, roundf() rundet. Das f steht für float (wie bei 3.2f) */
 
 #include <stdio.h>
 #include <stdlib.h>   /* rand() für das Bildschirmwackeln */
@@ -35,7 +35,7 @@
  * =============================================================================
  */
 
-/** Fensterbreite in Pixeln */
+/** Fensterbreite in Pixeln. Neu: Ein #define ersetzt nur Text; die Klammern sichern die Rechenreihenfolge. */
 #define WINDOW_WIDTH  (SCREEN_TILES_X * TILE_SIZE)
 
 /** Fensterhöhe in Pixeln */
@@ -43,6 +43,7 @@
 
 /** Pfad zu den Sprite-Dateien */
 #define GFX_PATH "../gfx/"
+/* Neu: Stehen zwei Strings nebeneinander, macht der Compiler einen daraus ("../gfx/" "Pipoya ..."). */
 #define TILESET_PATH GFX_PATH "Pipoya RPG Tileset 32x32/"
 #define CHAR_PATH GFX_PATH "PIPOYA FREE RPG Character Sprites NEKONIN/"
 #define HEALTH_PATH GFX_PATH "Pixel Health Pack/"
@@ -57,6 +58,11 @@
  * =============================================================================
  * SPRITES / TEXTUREN
  * =============================================================================
+ */
+
+/*
+ * Neu: static vor einer globalen Variablen (oder Funktion) heißt: nur in dieser .c-Datei sichtbar.
+ * Andere Dateien können denselben Namen benutzen, ohne dass es kracht (siehe auch map.c).
  */
 
 /** Base Tileset (enthält alle Tile-Grafiken) */
@@ -86,6 +92,8 @@ static Texture2D tex_enemy_pumpkin;  /* "pumpkin": patrouilliert */
  * Item-Icons im Base-Tileset ([Base]BaseChip_pipo.png).
  * Angegeben als Ausschnitt (x, y, Breite, Höhe) in Pixeln.
  * Ein Tile ist 32x32, also: x = Spalte * 32, y = Zeile * 32.
+ * Neu: { a, b, c, d } füllt die Felder eines Structs der Reihe nach (hier x, y, width, height);
+ * const heißt: Der Wert darf nach dem Anlegen nicht mehr geändert werden.
  */
 static const Rectangle ICON_SWORD   = { 4 * 32, 132 * 32, 32, 32 };
 static const Rectangle ICON_KEY     = { 7 * 32, 131 * 32, 32, 32 };
@@ -254,6 +262,8 @@ static int to_screen_y(float tile_y)
  */
 static void update_shake(Game *game)
 {
+    /* Neu: static in einer Funktion: Die Variable wird nur einmal angelegt (auf 0), lebt bis zum
+     * Programmende und behält ihren Wert von einem Aufruf zum nächsten. */
     static int last_kills = 0;
 
     for (Node *curr = game->entities; curr != NULL; curr = curr->next)
@@ -345,6 +355,7 @@ static void load_extended_tilesets(Map *map)
         if (extended_tilesets[i].id != 0)
         {
             UnloadTexture(extended_tilesets[i]);
+            /* Neu: (Texture2D){0} baut ein Struct direkt im Ausdruck, hier mit lauter Nullen */
             extended_tilesets[i] = (Texture2D){0};
         }
     }
@@ -688,6 +699,8 @@ static Rectangle get_char_sprite_rect(Direction direction, int frame)
         default:        row = 0; break;
     }
 
+    /* Neu: (Rectangle){a, b, c, d} baut ein Struct direkt im Ausdruck; die Werte füllen
+     * x, y, width, height der Reihe nach. So kann die Funktion es gleich zurückgeben. */
     return (Rectangle){
         frame * CHAR_SPRITE_WIDTH,
         row * CHAR_SPRITE_HEIGHT,
@@ -840,13 +853,13 @@ static void unload_all_sprites(void)
  * @param screen_y Bildschirm-Y (in Tiles)
  */
 /* WALK-BEGIN: draw-tile */
-static void draw_tile(TileType tile, int screen_x, int screen_y)
+static void draw_tile(TileType tile, int screen_x, int screen_y)  /* Neu: static = nur in dieser Datei sichtbar */
 {
     int px = screen_x * TILE_SIZE;
     int py = screen_y * TILE_SIZE;
-    Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };
+    Rectangle dest = { px, py, TILE_SIZE, TILE_SIZE };  /* { x, y, w, h }: füllt das Rectangle der Reihe nach */
 
-    /* Gras-Hintergrund Rectangle (wiederverwendet) */
+    /* Gras-Hintergrund (wiederverwendet). (Rectangle){...} und (Vector2){...} im Aufruf: dasselbe als Ausdruck */
     Rectangle grass_src = { 0, 128, 32, 32 };
 
     switch (tile)
@@ -1306,7 +1319,7 @@ static int last_entity_count = -1;
 #define NODE_ARROW_W 22
 
 /* WALK-BEGIN: count-nodes */
-/** Zählt die Nodes einer Liste (ein einfacher Durchlauf) */
+/** Zählt die Nodes einer Liste (ein einfacher Durchlauf). static: nur in dieser Datei sichtbar */
 static int count_nodes(Node *list)
 {
     int count = 0;
@@ -1474,7 +1487,7 @@ static void draw_list_overlay(Game *game)
 void render_init(void)
 {
     /* WALK-BEGIN: init-window */
-    /* Fenster konfigurieren - mit Resize-Möglichkeit */
+    /* Fenster konfigurieren - mit Resize-Möglichkeit. Neu: | ist das bitweise ODER (nicht ||): beide Optionen gelten */
     SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE);
 
     /* Fenster öffnen */
@@ -1495,7 +1508,7 @@ void render_init(void)
     audio_play_music("overworld");
     /* WALK-END: init-window */
 
-#ifdef PLATFORM_WEB
+#ifdef PLATFORM_WEB  /* Neu: #ifdef ... #endif übersetzt die Zeilen nur mit, wenn der Name definiert ist (hier: Web-Build) */
     /* Browser: feste Groesse (die Seite skaliert per CSS), ESC beendet nichts */
     ClearWindowState(FLAG_WINDOW_RESIZABLE);
     SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -1713,7 +1726,7 @@ void render_frame(Game *game)
     else
     {
         /* WALK-BEGIN: hud */
-        /* Status-Bar unten (halbtransparenter Hintergrund) */
+        /* Status-Bar unten (halbtransparenter Hintergrund). (Color){r, g, b, a}: Rot, Grün, Blau, Deckkraft (0 bis 255) */
         DrawRectangle(0, WINDOW_HEIGHT - 55, WINDOW_WIDTH, 55, (Color){0, 0, 0, 150});
 
         int x_offset = 20;
@@ -1752,7 +1765,8 @@ void render_frame(Game *game)
             inv = inv->next;
         }
 
-        /* Siege-Zähler rechtsbündig: Totenkopf + Zahl */
+        /* Siege-Zähler rechtsbündig: Totenkopf + Zahl.
+         * Neu: snprintf ist printf, schreibt aber in ein char-Array (hier kills_text) statt auf den Bildschirm. */
         char kills_text[16];
         snprintf(kills_text, sizeof(kills_text), "x %d", game->player.kills);
         int text_w = (int)MeasureTextEx(game_font, kills_text, 32, 3.2f).x;
@@ -1851,7 +1865,7 @@ void render_cleanup(void)
 /** Bewegungs-Cooldown Counter */
 static int move_cooldown = 0;
 /* WALK-BEGIN: move-delay */
-#ifndef MOVE_DELAY
+#ifndef MOVE_DELAY  /* Neu: nur definieren, wenn der Name noch fehlt (z. B. durch -DMOVE_DELAY=4) */
 #define MOVE_DELAY 8  /* Frames zwischen Bewegungen (bei 60 FPS = ~7.5 Bewegungen/Sek) */
 #endif
 /* WALK-END: move-delay */

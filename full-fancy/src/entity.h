@@ -27,7 +27,7 @@
  * - ENEMY: Gegner (gefaehrlich ohne Schwert!)
  * - ITEM: Gegenstaende zum Einsammeln
  *
- * Mit einem enum koennen wir diese Typen unterscheiden.
+ * Mit einem enum (Liste benannter Ganzzahlen, siehe map.h) koennen wir diese Typen unterscheiden.
  */
 
 typedef enum {
@@ -126,6 +126,8 @@ struct Entity {
  *
  * free_entity() nimmt void* statt Entity*, damit sie mit der generischen
  * Liste kompatibel ist.
+ *
+ * Neu: const char *sprite heißt, die Funktion darf den Text nur lesen, nicht verändern.
  */
 
 Entity* create_entity(int x, int y, EntityType type, const char *sprite);

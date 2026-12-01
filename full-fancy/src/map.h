@@ -62,6 +62,11 @@
  * - TILE_FENCE: Blockierender Zaun (Zeichen '|')
  */
 /* WALK-BEGIN: tiletype-enum */
+/*
+ * Neu: Ein enum ist eine Liste von Namen für ganze Zahlen: TILE_GRASS ist 0, TILE_WALL ist 1
+ * und so weiter, der Compiler zählt selbst hoch. TILE_COUNT steht zuletzt und ist deshalb die
+ * Anzahl der Typen. Ein TileType lässt sich wie ein int vergleichen, im switch und als Array-Index benutzen.
+ */
 typedef enum {
     TILE_GRASS,      /**< Begehbares Gras '.' */
     TILE_WALL,       /**< Steinmauer '#' (blockiert) */

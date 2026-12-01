@@ -94,8 +94,8 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
             /*
              * ITEM einsammeln
              *
-             * Wir prüfen den Sprite-Namen um zu entscheiden,
-             * welches Item es ist.
+             * Wir prüfen den Sprite-Namen, um zu entscheiden, welches Item es ist.
+             * Neu: strstr(a, b) sucht b in a und liefert NULL, wenn b nicht vorkommt.
              */
             if (strstr(e->sprite, "sword") != NULL)
             {

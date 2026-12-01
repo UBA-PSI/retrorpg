@@ -1,8 +1,8 @@
 diff --git a/full-fancy/src/enemy_ai.c b/full-fancy/src/enemy_ai.c
-index d615354..fa5f87e 100644
+index 44b0146..0dd187c 100644
 --- a/full-fancy/src/enemy_ai.c
 +++ b/full-fancy/src/enemy_ai.c
-@@ -248,7 +248,7 @@ void update_enemies(Node *entities, Map *map, int player_x, int player_y)
+@@ -250,7 +250,7 @@ void update_enemies(Node *entities, Map *map, int player_x, int player_y)
          }
  
          /* Nur Gegner, und nur wenn sie ein Verhalten haben */
@@ -12,7 +12,7 @@ index d615354..fa5f87e 100644
              e->move_timer++;
  
 diff --git a/full-fancy/src/interaction.c b/full-fancy/src/interaction.c
-index 0b43432..777e35f 100644
+index f998657..2cec678 100644
 --- a/full-fancy/src/interaction.c
 +++ b/full-fancy/src/interaction.c
 @@ -131,11 +131,17 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
@@ -58,10 +58,10 @@ index 0b43432..777e35f 100644
      /* WALK-END: enemy-killed */
  }
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index 09ce650..8831f1c 100644
+index 45a5246..2cf0485 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
-@@ -1175,6 +1175,11 @@ static void draw_entity(Entity *entity, int px, int py)
+@@ -1188,6 +1188,11 @@ static void draw_entity(Entity *entity, int px, int py)
          {
              tint = (Color){255, 60, 60, 255};
          }

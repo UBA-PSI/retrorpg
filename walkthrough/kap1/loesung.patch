@@ -1,8 +1,8 @@
 diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
-index 819d978..e871c78 100644
+index 786dedc..c66575b 100644
 --- a/full-fancy/src/game.c
 +++ b/full-fancy/src/game.c
-@@ -205,6 +205,7 @@ void game_update(Game *game, Input input)
+@@ -207,6 +207,7 @@ void game_update(Game *game, Input input)
              if (game->player.x != old_x || game->player.y != old_y)
              {
                  particles_dust(&game->particles, old_x, old_y);
@@ -11,13 +11,13 @@ index 819d978..e871c78 100644
          }
  
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index 09ce650..5f739d7 100644
+index 45a5246..ef4a19d 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
-@@ -1852,7 +1852,7 @@ void render_cleanup(void)
+@@ -1866,7 +1866,7 @@ void render_cleanup(void)
  static int move_cooldown = 0;
  /* WALK-BEGIN: move-delay */
- #ifndef MOVE_DELAY
+ #ifndef MOVE_DELAY  /* Neu: nur definieren, wenn der Name noch fehlt (z. B. durch -DMOVE_DELAY=4) */
 -#define MOVE_DELAY 8  /* Frames zwischen Bewegungen (bei 60 FPS = ~7.5 Bewegungen/Sek) */
 +#define MOVE_DELAY 6  /* Frames zwischen Bewegungen (bei 60 FPS = 10 Bewegungen/Sek) */
  #endif

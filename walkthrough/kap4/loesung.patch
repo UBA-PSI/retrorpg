@@ -1,8 +1,8 @@
 diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
-index e871c78..2cb4e22 100644
+index c66575b..3a23b78 100644
 --- a/full-fancy/src/game.c
 +++ b/full-fancy/src/game.c
-@@ -55,6 +55,25 @@ static bool is_npc_at(Node *entities, int x, int y)
+@@ -57,6 +57,25 @@ static bool is_npc_at(Node *entities, int x, int y)  /* static: nur in dieser Da
  }
  /* WALK-END: is-npc-at */
  
@@ -29,7 +29,7 @@ index e871c78..2cb4e22 100644
   * KAMERA-FUNKTIONEN
   * ============================================================================ */
 diff --git a/full-fancy/src/game.h b/full-fancy/src/game.h
-index a8ac6db..b13ad1d 100644
+index f8d925c..d389fbb 100644
 --- a/full-fancy/src/game.h
 +++ b/full-fancy/src/game.h
 @@ -161,6 +161,14 @@ void game_cleanup(Game *game);
@@ -48,10 +48,10 @@ index a8ac6db..b13ad1d 100644
   * =============================================================================
   * RENDER-INTERFACE
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index 378bc06..7926798 100644
+index 3b15091..d2b635f 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
-@@ -1762,6 +1762,9 @@ void render_frame(Game *game)
+@@ -1776,6 +1776,9 @@ void render_frame(Game *game)
  
          /* Schrittzaehler in der Mitte der Statusleiste */
          draw_text(TextFormat("Schritte: %d", game->player.steps), 400, WINDOW_HEIGHT - 42, 32, (Color){220, 220, 220, 255});

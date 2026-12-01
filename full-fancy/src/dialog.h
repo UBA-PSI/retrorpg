@@ -31,6 +31,8 @@ typedef struct {
 
 /**
  * @brief Globaler Dialog-Zustand (extern definiert in dialog.c)
+ *
+ * Neu: extern kündigt eine globale Variable nur an. Angelegt wird sie genau einmal, in dialog.c.
  */
 extern DialogState current_dialog;
 

@@ -38,7 +38,7 @@
  *
  * @return true wenn der Schritt geklappt hat, false wenn blockiert
  */
-static bool try_step(Entity *e, Map *map, int dx, int dy)
+static bool try_step(Entity *e, Map *map, int dx, int dy)  /* static: nur in dieser Datei sichtbar, siehe map.c */
 {
     int new_x = e->x + dx;
     int new_y = e->y + dy;
@@ -188,6 +188,7 @@ typedef struct {
     Behavior function;
 } BehaviorEntry;
 
+/* Neu: const heißt, die Tabelle ändert sich nie; [] ohne Zahl: Der Compiler zählt die Einträge selbst. */
 static const BehaviorEntry behavior_table[] = {
     { "wander", behavior_wander },
     { "chase",  behavior_chase  },
@@ -195,7 +196,8 @@ static const BehaviorEntry behavior_table[] = {
 };
 /* WALK-END: behavior-table */
 
-/* Anzahl der Eintraege: Groesse des Arrays / Groesse eines Eintrags */
+/* Anzahl der Eintraege: Groesse des ganzen Arrays geteilt durch die Groesse eines Eintrags
+ * (sizeof(behavior_table[0])). So stimmt die Zahl auch, wenn die Tabelle wächst. */
 #define BEHAVIOR_COUNT (sizeof(behavior_table) / sizeof(behavior_table[0]))
 
 Behavior behavior_from_name(const char *name)

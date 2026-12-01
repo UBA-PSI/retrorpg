@@ -26,7 +26,9 @@
  * ============================================================================ */
 
 /* WALK-BEGIN: map-path */
-/* Pfad zur Map-Datei (per -DMAP_PATH='"..."' beim Compilieren ueberschreibbar) */
+/* Pfad zur Map-Datei (per -DMAP_PATH='"..."' beim Compilieren ueberschreibbar).
+ * Neu: #ifndef NAME ... #endif gilt nur, wenn NAME noch nicht definiert ist. Ein -D auf der
+ * Kommandozeile definiert es vorher, dann bleibt dieser Standardwert unbenutzt. */
 #ifndef MAP_PATH
 #define MAP_PATH "../assets/maps/samplemap.emap"
 #endif
@@ -39,7 +41,7 @@
 /**
  * Prueft ob ein NPC an der Position steht (blockiert Bewegung).
  */
-static bool is_npc_at(Node *entities, int x, int y)
+static bool is_npc_at(Node *entities, int x, int y)  /* static: nur in dieser Datei sichtbar, siehe map.c */
 {
     Node *curr = entities;
     while (curr != NULL)

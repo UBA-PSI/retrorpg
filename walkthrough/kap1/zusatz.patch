@@ -1,8 +1,8 @@
 diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
-index e871c78..6ab5a53 100644
+index c66575b..70179f0 100644
 --- a/full-fancy/src/game.c
 +++ b/full-fancy/src/game.c
-@@ -206,6 +206,7 @@ void game_update(Game *game, Input input)
+@@ -208,6 +208,7 @@ void game_update(Game *game, Input input)
              {
                  particles_dust(&game->particles, old_x, old_y);
                  printf("Spieler bei (%d, %d)\n", game->player.x, game->player.y);
@@ -11,10 +11,10 @@ index e871c78..6ab5a53 100644
          }
  
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index 5f739d7..0d14f5f 100644
+index ef4a19d..b23403a 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
-@@ -1952,7 +1952,6 @@ Input get_input(void)
+@@ -1966,7 +1966,6 @@ Input get_input(void)
          /* Schritt-Sound bei Bewegung */
          if (moved)
          {

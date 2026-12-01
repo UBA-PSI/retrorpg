@@ -31,6 +31,9 @@
  *   Dieselbe Schleife läuft in simple/ mit einem Terminal-Frontend.
  */
 
+// Neu: Kommentare mit // kennen Sie, sie gelten bis zum Zeilenende. In diesem Projekt steht fast überall
+// die Form /* ... */: Sie gilt bis zum Schlusszeichen und darf über mehrere Zeilen gehen. Beides ist erlaubt.
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -49,7 +52,7 @@
  */
 int main(int argc, char *argv[])
 {
-    (void)argc;
+    (void)argc;  /* Neu: (void) sagt dem Compiler, dass der Parameter absichtlich ungenutzt ist (keine Warnung) */
     (void)argv;
 
     /*
@@ -71,7 +74,7 @@ int main(int argc, char *argv[])
     /* Spiel initialisieren */
     if (!game_init(&game))
     {
-        fprintf(stderr, "Fehler: Spiel konnte nicht initialisiert werden.\n");
+        fprintf(stderr, "Fehler: Spiel konnte nicht initialisiert werden.\n");  /* stderr: Kanal für Fehlermeldungen, getrennt von stdout */
         fprintf(stderr, "Starten Sie das Spiel im Ordner full-fancy/; den gesuchten Pfad nennt die Meldung oben.\n");
         return 1;
     }

@@ -12,13 +12,13 @@
 /**
  * Findet einen NPC anhand seines Sprite-Namens
  */
-static Entity* find_npc_by_sprite(Node *entities, const char *sprite)
+static Entity* find_npc_by_sprite(Node *entities, const char *sprite)  /* static: siehe map.c */
 {
     Node *curr = entities;
     while (curr != NULL)
     {
         Entity *e = (Entity *)curr->data;
-        if (e->type == ENTITY_NPC && strstr(e->sprite, sprite) != NULL)
+        if (e->type == ENTITY_NPC && strstr(e->sprite, sprite) != NULL)  /* strstr: siehe interaction.c */
         {
             return e;
         }

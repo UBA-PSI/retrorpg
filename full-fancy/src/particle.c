@@ -29,7 +29,7 @@
  * Geteilt durch RAND_MAX ergibt das eine Zahl zwischen 0.0 und 1.0,
  * die wir dann auf den Bereich [min, max] strecken.
  */
-static float random_between(float min, float max)
+static float random_between(float min, float max)  /* static: nur in dieser Datei sichtbar, siehe map.c */
 {
     float zero_to_one = (float)rand() / (float)RAND_MAX;
     return min + zero_to_one * (max - min);

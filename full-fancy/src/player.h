@@ -31,7 +31,8 @@
  * - Welche Zeile des Sprite-Sheets gezeichnet wird (get_char_sprite_rect)
  * - In welche Richtung der Spieler schaut (für Interaktionen)
  *
- * Die Werte sind so gewählt, dass sie als Array-Index verwendet werden können.
+ * Die Werte sind so gewählt, dass sie als Array-Index verwendet werden können
+ * (enum: siehe map.h; hier legen wir die Zahlen mit = 0, = 1 ... selbst fest).
  */
 typedef enum {
     DIR_UP = 0,     /**< Spieler schaut nach oben (Norden) */

@@ -13,14 +13,14 @@
 #include <stdlib.h>
 
 /* Pfade zu den Audio-Dateien */
-#ifdef PLATFORM_WEB
+#ifdef PLATFORM_WEB  /* nur im Web-Build übersetzt, siehe render_raylib.c */
 /* Web-Build: nur die benutzten Dateien als OGG, siehe audio/web/LIZENZEN.md */
 #define AUDIO_PATH "../audio/web/"
 #define MUSIC_PATH AUDIO_PATH
 #define MUSIC_PATH_VICTORY AUDIO_PATH
 #define SFX_BATTLE_PATH AUDIO_PATH
 #define SFX_INVENTORY_PATH AUDIO_PATH
-#define SFX_FOOTSTEPS_PATH AUDIO_PATH "step/"
+#define SFX_FOOTSTEPS_PATH AUDIO_PATH "step/"  /* zwei Strings nebeneinander: der Compiler macht einen daraus */
 #define SFX_EXT ".ogg"
 #define MUSIC_FILE_OVERWORLD "overworld.ogg"
 #define MUSIC_FILE_BATTLE "overworld.ogg"  /* im Web: derselbe Loop */
@@ -44,7 +44,7 @@
  * =============================================================================
  */
 
-/** Audio aktiviert? */
+/** Audio aktiviert? (static: nur in dieser Datei sichtbar, siehe render_raylib.c) */
 static bool audio_enabled = true;
 
 /** Audio-Device initialisiert? */
@@ -80,7 +80,7 @@ static Sound load_sound_safe(const char *path)
     if (!FileExists(path))
     {
         printf("Audio: Sound nicht gefunden: %s\n", path);
-        return (Sound){0};
+        return (Sound){0};  /* Struct-Literal: ein Sound mit lauter Nullen (siehe get_char_sprite_rect) */
     }
 
     Sound s = LoadSound(path);
@@ -127,7 +127,7 @@ void audio_init(void)
     for (int i = 0; i < NUM_STEP_SOUNDS; i++)
     {
         char step_path[512];
-        snprintf(step_path, sizeof(step_path), "%s%d.ogg", SFX_FOOTSTEPS_PATH, i);
+        snprintf(step_path, sizeof(step_path), "%s%d.ogg", SFX_FOOTSTEPS_PATH, i);  /* wie printf, aber in das Array step_path */
         sfx_step[i] = load_sound_safe(step_path);
     }
 
@@ -276,7 +276,8 @@ void audio_play_sfx(const char *name)
     }
     else if (strcmp(name, "step") == 0)
     {
-        /* Zufälliger Schritt-Sound für Variation (nie denselben zweimal hintereinander) */
+        /* Zufälliger Schritt-Sound für Variation (nie denselben zweimal hintereinander).
+         * Neu: rand() % N liefert 0 bis N-1 (der Generator wird in main_raylib.c mit srand gestartet). */
         int idx;
         do {
             idx = rand() % NUM_STEP_SOUNDS;
@@ -285,7 +286,8 @@ void audio_play_sfx(const char *name)
 
         s = &sfx_step[idx];
 
-        /* Deutliche Pitch-Variation (0.7 - 1.3) für hörbare Unterschiede */
+        /* Deutliche Pitch-Variation (0.7 - 1.3) für hörbare Unterschiede.
+         * (float)rand() / (float)RAND_MAX liegt zwischen 0 und 1. */
         if (s != NULL && s->frameCount > 0)
         {
             float pitch = 0.7f + ((float)rand() / (float)RAND_MAX) * 0.6f;

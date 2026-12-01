@@ -25,7 +25,7 @@
  * @param str Der String aus der Datei
  * @return Der entsprechende EntityType
  */
-static EntityType parse_type(const char *str)
+static EntityType parse_type(const char *str)  /* static: nur in dieser Datei sichtbar, siehe map.c */
 {
     if (strcmp(str, "NPC") == 0)
     {

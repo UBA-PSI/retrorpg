@@ -1,8 +1,8 @@
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index 09ce650..65ef696 100644
+index 45a5246..9fa8818 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
-@@ -1522,7 +1522,8 @@ void render_init(void)
+@@ -1535,7 +1535,8 @@ void render_init(void)
  void render_frame(Game *game)
  {
      /* Audio-Stream updaten (für Musik) */

@@ -173,7 +173,7 @@ static bool map_load_extended(Map *map, const char *filename)
         int len = strlen(line);
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r'))
         {
-            line[--len] = '\0';
+            line[--len] = '\0';  /* --len: erst len um 1 verkleinern, dann benutzen */
         }
 
         /* Leere Zeilen und Kommentare überspringen */
@@ -182,7 +182,9 @@ static bool map_load_extended(Map *map, const char *filename)
             continue;
         }
 
-        /* Header-Werte parsen */
+        /* Header-Werte parsen.
+         * Neu: strncmp vergleicht nur die ersten n Zeichen. line + 6 ist die Adresse des siebten Zeichens,
+         * also direkt hinter "width=": Zeiger plus Zahl springt so viele Zeichen weiter. */
         if (strncmp(line, "width=", 6) == 0)
         {
             map->width = atoi(line + 6);
