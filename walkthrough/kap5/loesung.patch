@@ -1,3 +1,16 @@
+diff --git a/full-fancy/src/entity.h b/full-fancy/src/entity.h
+index 2988991..f8676ee 100644
+--- a/full-fancy/src/entity.h
++++ b/full-fancy/src/entity.h
+@@ -24,7 +24,7 @@
+  *
+  * Verschiedene Arten von Entities:
+  * - NPC: Dorfbewohner (stehen herum)
+- * - ENEMY: Gegner (gefaehrlich ohne Schwert!)
++ * - ENEMY: Gegner (Kontakt kostet ein Leben, nur das Schwert besiegt ihn)
+  * - ITEM: Gegenstaende zum Einsammeln
+  *
+  * Mit einem enum (Liste benannter Ganzzahlen, siehe map.h) koennen wir diese Typen unterscheiden.
 diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
 index 3a23b78..5ca3236 100644
 --- a/full-fancy/src/game.c
@@ -233,14 +246,14 @@ index c38dc54..daf2271 100644
   * @param player Zeiger auf die Player-Struktur
   * @param start_x Start-X-Position (aus Map)
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index 10dc1f0..f7c1981 100644
+index 10dc1f0..1624ea9 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
 @@ -1088,6 +1088,12 @@ static void draw_player(Player *player, int px, int py)
          return;
      }
  
-+    /* Nach einem Treffer blinkt der Spieler: in jedem vierten Frame-Block wird er nicht gezeichnet */
++    /* Nach einem Treffer blinkt der Spieler: abwechselnd vier Frames sichtbar, vier unsichtbar */
 +    if (player->hurt_timer > 0 && (player->hurt_timer / 4) % 2 == 0)
 +    {
 +        return;

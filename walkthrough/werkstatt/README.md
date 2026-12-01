@@ -17,7 +17,9 @@ Hinweise zu den Karten:
 
 - **herzen:** Ein Herz ist hier ein Rechteck (`DrawRectangle`), kein Bild. `x_offset` muss hinter den Herzen weitergehen, sonst liegt das
   Schwert-Icon darauf. Zusatz: verlorene Leben als leere Rahmen (`DrawRectangleLines`).
-- **heiltrank:** Das Icon liegt im Tileset (Spalte 1, Zeile 123, zwei Fläschchen). Der Trank verschwindet auch bei vollen Leben; wer mag,
-  überlegt sich, wie er dann liegen bleiben könnte.
+  Noch ein Zusatz: `tex_hearts` (`hearts.png`) ist in `render_raylib.c` schon geladen, aber noch ungenutzt; damit lassen sich echte Herzen zeichnen.
+- **heiltrank:** Das Icon liegt im Tileset (Spalte 1, Zeile 123, gezählt ab 0 wie bei den anderen `ICON_`-Konstanten; zwei Fläschchen).
+  Bei vollen Leben bleibt der Trank liegen (`break` vor dem Entfernen). Der Trank liegt in der Nähe des Starts; um ihn zu
+  brauchen, muss man erst ein Leben verloren haben.
 - **facing-to-delta:** Zwei Ergebnisse gehen nicht als Rückgabewert; die Funktion schreibt über Pointer in die Variablen des Aufrufers.
   Der Rückstoß braucht die Gegenrichtung: einfach beide Werte negieren.

@@ -113,7 +113,7 @@ static void spiel_zeichnen(const Spiel *s)
     DrawRectangleRec(s->muenze, GOLD);
     DrawRectangleRec(s->gegner, MAROON);
 
-    /* Während der Unverwundbarkeit blinkt die Figur: jedes vierte Bild an, dann aus */
+    /* Während der Unverwundbarkeit blinkt die Figur: abwechselnd vier Bilder sichtbar, vier unsichtbar */
     if (s->verletzt_timer / 4 % 2 == 0)
     {
         DrawRectangleRec(s->figur, DARKBLUE);

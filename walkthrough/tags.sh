@@ -3,7 +3,7 @@
 #
 #   walkthrough/tags.sh [BASIS]       BASIS = Commit fuer walk-00 (Standard: HEAD)
 #
-# walk-00 ist der Startstand (Web-Build, Marker, Varianten, Doku). walk-01 ... walk-04 sind eine
+# walk-00 ist der Startstand (Web-Build, Marker, Varianten, Doku). walk-01 ... walk-05 sind eine
 # Seitenkette aus losgeloesten Commits: jeder wendet walkthrough/kapN/loesung.patch auf den
 # Vorgaenger an. Der Zweig (walkthrough) bleibt unberuehrt. Zusatzaufgaben (zusatz.patch) sind
 # nicht in den Tags. kap0/loesung.patch (Gegner und Schwert in entities.txt) gehoert zu keinem Tag.

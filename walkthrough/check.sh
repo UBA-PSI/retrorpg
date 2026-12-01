@@ -94,7 +94,7 @@ for F in $(git diff --name-only walk-00 walk-04); do
   case " $ERWARTET " in *" $F "*) ;; *) fail "unerwartete Datei im Diff: $F";; esac
 done
 [ "$FEHLER" = 0 ] && ok "nur erwartete Dateien: $(git diff --name-only walk-00 walk-04 | tr '\n' ' ')"
-ERWARTET5="full-fancy/src/interaction.c full-fancy/src/interaction.h full-fancy/src/game.c full-fancy/src/player.c full-fancy/src/player.h full-fancy/src/render_raylib.c"
+ERWARTET5="full-fancy/src/entity.h full-fancy/src/interaction.c full-fancy/src/interaction.h full-fancy/src/game.c full-fancy/src/player.c full-fancy/src/player.h full-fancy/src/render_raylib.c"
 F5=0
 for F in $(git diff --name-only walk-04 walk-05); do
   case " $ERWARTET5 " in *" $F "*) ;; *) fail "unerwartete Datei im Diff walk-04..walk-05: $F"; F5=1;; esac
