@@ -30,6 +30,8 @@ ERWARTET = {
     "list.c": ["add-to-list", "delete-from-list", "free-list"],
     "interaction.c": ["pickup", "enemy-contact", "enemy-killed"],
     "enemy_ai.c": ["behavior-table"],
+    # Startgeruest (Kapitel 5): Pfad relativ zur Wurzel
+    "walkthrough/starter/stufe2.c": ["zustand", "kollision", "timer"],
 }
 
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..")
@@ -37,7 +39,7 @@ src = os.path.join(root, "full-fancy", "src")
 RE = re.compile(r"/\* WALK-(BEGIN|END): ([a-z0-9-]+) \*/")
 fehler = []
 for datei, namen in ERWARTET.items():
-    pfad = os.path.join(src, datei)
+    pfad = os.path.join(root, datei) if "/" in datei else os.path.join(src, datei)
     zeilen = open(pfad, encoding="utf-8").read().split("\n")
     begin, end, web = {}, {}, []
     tiefe = []          # Stapel der offenen #if, True wenn PLATFORM_WEB

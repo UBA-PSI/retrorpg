@@ -21,6 +21,9 @@ Regeln:
   `fokus=`/`zu=`-Nummern der Webseite; deshalb Kommentare lieber in bestehenden Zeilen erweitern oder ans Zeilenende hängen.
   Absolute Zeilenangaben (`zeilen=`) stehen auf der Webseite für player.c, list.h und entities.txt.
 
+Das Startgerüst für Kapitel 5 liegt unter `walkthrough/starter/` (nicht unter `full-fancy/src/`); `stufe2.c` hat die Marker `zustand`
+(`typedef enum` und `naechster_zustand()`), `kollision` (Münze und Gegner mit `CheckCollisionRecs`) und `timer` (`verletzt_timer` herunterzählen).
+
 Der Ausschnitt ist der Text *zwischen* den beiden Marker-Zeilen.
 
 | Datei (`full-fancy/src/`) | Marker | Inhalt |

@@ -1,0 +1,6 @@
+Startgerüst (stufe1.c, stufe2.c, stufe3.c, Makefile): wie der übrige Code dieses Repos.
+
+ton.ogg
+  Münz-Geräusch (coin) aus dem "RPG Sound Pack" von artisticdude (OpenGameArt.org),
+  Lizenz CC0 (Public Domain) laut Quelle. Von WAV nach OGG (Vorbis) umgewandelt, sonst unverändert.
+  Dieselbe Datei liegt als audio/web/coin.ogg im Repo (dort: audio/web/LIZENZEN.md).
