@@ -7,6 +7,7 @@
 #   - Startgeruest (walkthrough/starter): stufe1 bis stufe3 bauen mit -Werror
 #   - Werkstatt (walkthrough/werkstatt/*.patch) auf walk-05: Patch wendet an, baut, ohne neue Warnungen
 #   - kap0/loesung.patch und alle Varianten-Patches lassen sich anwenden und bauen
+#   - Varianten mit Feld "ref" in varianten.json (z.B. k5-leben auf walk-05): Stand baut nativ und, wenn emsdk da ist, im Web
 #   - git diff walk-00 walk-04 und walk-04 walk-05 enthalten nur die erwarteten Dateien
 # Voraussetzung: Tags existieren (walkthrough/tags.sh).
 set -uo pipefail
@@ -69,6 +70,18 @@ for P in walkthrough/varianten/*.patch; do
   if (cd "$TMP/v-$V" && git apply "$OLDPWD/$P"); then
     baue "$TMP/v-$V" v && ok "Variante $V: Patch wendet an, baut nativ (Warnungen: $WARN)" || fail "Variante $V baut nicht"
   else fail "Variante $V: Patch laesst sich nicht anwenden"; fi
+done
+
+for V in $(python3 -I -c "import json,sys; print(' '.join(n for n,v in json.load(open(sys.argv[1]))['varianten'].items() if v.get('ref')))" walkthrough/varianten/varianten.json); do
+  R="$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['varianten'][sys.argv[2]]['ref'])" walkthrough/varianten/varianten.json "$V")"
+  if ! git rev-parse --verify -q "$R^{commit}" >/dev/null; then fail "Variante $V: ref $R fehlt"; continue; fi
+  tree "$R" "vr-$V"
+  if baue "$TMP/vr-$V" v; then
+    [ "$WARN" -le "${BASIS_WARN:-0}" ] && ok "Variante $V (ref $R) baut nativ (Warnungen: $WARN)" || fail "Variante $V (ref $R): $WARN Warnungen"
+  else fail "Variante $V (ref $R) baut nativ nicht"; fi
+  if [ "$WEB" = 1 ]; then
+    (cd "$TMP/vr-$V/full-fancy" && make web WEBOUT="$TMP/web-vr-$V" VARIANTE="$V" >"$TMP/vr-$V/web.log" 2>&1) && ok "Variante $V (ref $R) Web-Build" || fail "Variante $V Web-Build (siehe $TMP/vr-$V/web.log)"
+  fi
 done
 
 echo "== Startgeruest =="

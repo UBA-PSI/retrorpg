@@ -11,7 +11,7 @@ Technische Notizen für Betreuende und für die Webseite. Alles hier wurde gebau
 | raylib für das Web | 6.2 (gleich wie `brew info raylib`) | `~/.cache/raylib-web/{lib,include}` | Quelle `git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib ~/.cache/raylib-src`; dann mit `source ~/.cache/emsdk/emsdk_env.sh`: `cd ~/.cache/raylib-src/src && make PLATFORM=PLATFORM_WEB -B`; `libraylib.web.a` als `~/.cache/raylib-web/lib/libraylib.a` und `raylib.h raymath.h rlgl.h` nach `~/.cache/raylib-web/include/` kopieren |
 | oggenc (nur zum Erzeugen von `audio/web/`) | vorbis-tools 1.4.3 | brew | `brew install vorbis-tools` (das ffmpeg dieses Rechners hat keinen libvorbis-Encoder) |
 
-Alle sechs Varianten zu bauen dauert etwa 13 Sekunden (`tools/web/build-all.sh`).
+Alle sieben Varianten zu bauen dauert etwa 15 Sekunden (`tools/web/build-all.sh`).
 
 ## 2. Größen
 

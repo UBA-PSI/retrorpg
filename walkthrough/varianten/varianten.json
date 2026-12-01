@@ -137,6 +137,27 @@
         }
       ],
       "poster": "poster-original.jpg"
+    },
+    "k5-leben": {
+      "titel": "Nach Kapitel 5: drei Leben",
+      "kurz": "Stand walk-05: Der Spieler hat 3 Leben, Kontakt kostet eins (kurze Unverwundbarkeit mit Blinken, Rueckstoss), das HUD zeigt Leben: N. Gegner sterben nur durch den Schwerthieb.",
+      "ref": "walk-05",
+      "karte": {
+        "typ": "emap",
+        "breite": 60,
+        "hoehe": 60,
+        "start": [
+          30,
+          30
+        ]
+      },
+      "dateien": [
+        {
+          "pfad": "full-fancy/data/entities.txt",
+          "art": "entities"
+        }
+      ],
+      "poster": "poster-original.jpg"
     }
   }
 }

@@ -4,11 +4,13 @@
 #   tools/web/build-all.sh [--ref REF] [--out DIR] [--install ZIELORDNER] [--only name,name]
 #
 #   --ref REF       Git-Stand, der gebaut wird (Standard: HEAD). WORKTREE = Arbeitskopie samt
-#                   uncommitteter Aenderungen (nur zum Ausprobieren).
+#                   uncommitteter Aenderungen (nur zum Ausprobieren). Hat eine Variante in varianten.json
+#                   das Feld "ref" (z.B. "walk-05"), wird sie aus diesem Stand gebaut, egal was --ref sagt.
 #   --out DIR       Ausgabeordner (Standard: full-fancy/web-dist)
 #   --install ZIEL  kopiert danach genau die ausgelieferten Dateien nach ZIEL, z.B.
 #                   ~/r/psi-infzone-walkthrough/content/lectures/5.5-retrorpg/walkthrough/spiel/
-#   --only a,b      nur diese Varianten bauen
+#   --only a,b      nur diese Varianten bauen (zum Installieren besser alle bauen: varianten.json
+#                   im Ziel traegt sonst fuer die uebrigen Varianten keine Dateigroessen)
 #
 # Voraussetzungen: emsdk (EMSDK, Standard ~/.cache/emsdk), raylib fuer PLATFORM_WEB
 # (RAYLIB_WEB, Standard ~/.cache/raylib-web), python3 (nur zum Lesen von varianten.json).
@@ -26,7 +28,7 @@ while [ $# -gt 0 ]; do
     --out) OUT="$(mkdir -p "$2" && cd "$2" && pwd)"; shift 2;;
     --install) INSTALL="$2"; shift 2;;
     --only) ONLY="$2"; shift 2;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0;;
     *) echo "Unbekannte Option: $1" >&2; exit 2;;
   esac
 done
@@ -43,13 +45,18 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
 rm -f "$OUT"/retrorpg-*.js "$OUT"/retrorpg-*.wasm "$OUT"/retrorpg-assets.data "$OUT"/varianten.json
 
-export_tree() {  # $1 = Zielordner
+export_tree() {  # $1 = Zielordner, $2 = Git-Stand
   mkdir -p "$1"
-  if [ "$REF" = WORKTREE ]; then
+  if [ "$2" = WORKTREE ]; then
     (cd "$REPO" && tar --exclude=web-dist --exclude=.git -cf - .) | tar -xf - -C "$1"
   else
-    git -C "$REPO" archive "$REF" | tar -xf - -C "$1"
+    git -C "$REPO" archive "$2" | tar -xf - -C "$1"
   fi
+}
+
+# Git-Stand einer Variante: Feld "ref" in varianten.json, sonst --ref
+variante_ref() {  # $1 = Variante
+  python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['varianten'][sys.argv[2]].get('ref',''))" "$VARDIR/varianten.json" "$1"
 }
 
 NAMES="$(python3 -I -c "import json,sys; print(' '.join(json.load(open(sys.argv[1]))['varianten']))" "$VARDIR/varianten.json")"
@@ -59,7 +66,9 @@ FIRST=1
 for V in $NAMES; do
   echo "=== Variante $V ==="
   T="$TMP/$V"
-  export_tree "$T"
+  VREF="$(variante_ref "$V")"
+  [ -n "$VREF" ] && echo "  (aus Stand $VREF)"
+  export_tree "$T" "${VREF:-$REF}"
   if [ -f "$VARDIR/$V.patch" ]; then
     (cd "$T" && git apply --whitespace=nowarn "$VARDIR/$V.patch")
   fi

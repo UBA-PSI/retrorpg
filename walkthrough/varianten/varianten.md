@@ -4,6 +4,11 @@ Jede Variante ist ein eigener Web-Build des Spiels (`tools/web/build-all.sh`). E
 `<name>.defs` (`-D`-Flags für den Compiler), `<name>.patch` (Änderung am Quelltext gegen `walk-00`) oder beidem.
 Die maschinenlesbaren Angaben (Titel, Kartengröße, editierbare Dateien) stehen in `varianten.json`.
 
+Optional steht in `varianten.json` das Feld `"ref"` (ein Git-Stand, z. B. `"walk-05"`). Dann baut `build-all.sh`
+diese Variante aus diesem Stand statt aus `HEAD` bzw. `--ref` (Patch und defs der Variante, falls vorhanden, kommen darauf).
+`walkthrough/check.sh` baut jeden `ref`-Stand nativ und im Web. Wer mit `--install` ausliefert, baut besser alle Varianten
+(ohne `--only`): `varianten.json` im Ziel wird bei jedem Lauf ersetzt und enthält Dateigrößen nur für die gebauten Varianten.
+
 | Name | Art | Zweck | Erwartete Wirkung |
 |---|---|---|---|
 | `original` | – | Das Spiel unverändert (Stand `walk-00`) | Große .emap-Karte (60 x 60), Musik, Schritte, `MOVE_DELAY 8` (7,5 Schritte/s) |
@@ -12,6 +17,7 @@ Die maschinenlesbaren Angaben (Titel, Kartengröße, editierbare Dateien) stehen
 | `k1-stumm` | patch | Kapitel 1: ohne `audio_update()` | Musik ist **völlig stumm**, Soundeffekte (Schritte, Hiebe) bleiben hörbar |
 | `k2-wasser` | patch + defs | Kapitel 2: ein `case` in `map_is_solid` | Auf der Textkarte lässt sich durch Wasser laufen |
 | `k4-geist` | patch | Kapitel 4: Node bleibt in der Liste | `delete_from_list` und `free_entity` sind auskommentiert; besiegte Gegner bleiben als graue Geister, ihr Node bleibt in der L-Ansicht (Patch ca. 75 Zeilen, siehe unten) |
+| `k5-leben` | ref `walk-05` | Kapitel 5 und Werkstatt: das Ergebnis des Kampf-Umbaus | Spieler hat 3 Leben, Kontakt kostet eins (Unverwundbarkeit mit Blinken, Rückstoß), HUD `Leben: N`, Game Over bei 0; Gegner sterben nur durch den Schwerthieb |
 
 Bearbeitbar im Browser (`varianten.json`, Feld `dateien`):
 
