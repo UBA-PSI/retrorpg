@@ -16,7 +16,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 BASIS="$(git rev-parse --verify "${1:-HEAD}^{commit}")"
 DATUM="$(git log -1 --format=%cI "$BASIS")"
-TRAILER="Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+TRAILER="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 git tag -a -f -m "walk-00: Startstand (Web-Build, Marker, Varianten, Doku)" walk-00 "$BASIS" >/dev/null
 echo "walk-00 -> $(git rev-parse --short walk-00)"
