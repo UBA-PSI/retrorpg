@@ -13,27 +13,28 @@ index b0e7567..1e914ad 100644
  # Spinnen-Daemonen wandern zufaellig herum
  ENEMY 5 29 slime wander
 diff --git a/full-fancy/src/interaction.c b/full-fancy/src/interaction.c
-index 5fdff8a..a645d63 100644
+index 5fdff8a..bd8dbe9 100644
 --- a/full-fancy/src/interaction.c
 +++ b/full-fancy/src/interaction.c
-@@ -137,6 +137,15 @@ void check_player_collision(Player *player, Map *map, Node **entities, Node **pa
+@@ -137,6 +137,16 @@ void check_player_collision(Player *player, Map *map, Node **entities, Node **pa
                  player->has_sword = true;
              }
  
 +            if (strstr(e->sprite, "potion") != NULL)
 +            {
-+                /* Heiltrank: ein Leben zurück, aber nie mehr als am Anfang */
-+                if (player->hp < PLAYER_MAX_HP)
++                /* Heiltrank: bei vollen Leben bleibt er liegen, sonst gibt er ein Leben zurück */
++                if (player->hp >= PLAYER_MAX_HP)
 +                {
-+                    player->hp++;
++                    break;
 +                }
++                player->hp++;
 +            }
 +
              /* Effekt und Sound beim Einsammeln */
              particles_sparkle(particles, e->x, e->y);
              audio_play_sfx("pickup");
 diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
-index f7c1981..1156304 100644
+index 1624ea9..fe9ffdb 100644
 --- a/full-fancy/src/render_raylib.c
 +++ b/full-fancy/src/render_raylib.c
 @@ -99,6 +99,7 @@ static const Rectangle ICON_SWORD   = { 4 * 32, 132 * 32, 32, 32 };
