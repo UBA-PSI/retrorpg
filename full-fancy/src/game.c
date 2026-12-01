@@ -13,9 +13,13 @@
 #include <stdio.h>
 #include "game.h"
 #include "entity.h"
+#include "entity_loader.h"
+#include "interaction.h"
 #include "dialog.h"
+#include "quest.h"
 #include "enemy_ai.h"
 #include "particle.h"
+#include "audio.h"
 
 /* ============================================================================
  * KONFIGURATION
@@ -30,20 +34,6 @@
 #define ENTITIES_PATH "data/entities.txt"
 #endif
 /* WALK-END: map-path */
-
-/* ============================================================================
- * FORWARD-DEKLARATIONEN
- * ============================================================================ */
-
-extern bool load_entities(Node **entities, const char *filename);
-extern void free_entity(void *entity);
-extern void check_player_collision(Player *player, Node **entities, Node **particles);
-extern void player_attack(Player *player, Map *map, Node **entities, Node **particles);
-extern void quest_init(Node *entities);
-extern void dialog_init(void);
-extern void dialog_update(void);
-extern bool dialog_interact_npc(Entity *npc, Player *player);
-extern void audio_play_music(const char *name);
 
 /* WALK-BEGIN: is-npc-at */
 /**
@@ -155,30 +145,24 @@ void game_update(Game *game, Input input)
     particles_update(&game->particles);
 
     /* Sieg: Konfetti regnen lassen */
-    if (game_victory)
+    if (game->victory)
     {
         particles_confetti(&game->particles, game->camera.x, game->camera.y, SCREEN_TILES_X);
     }
 
-    bool needs_restart = !game->player.alive || game_victory;
+    bool needs_restart = !game->player.alive || game->victory;
 
     if (needs_restart)
     {
         if (input.restart)
         {
-            Node *curr = game->entities;
-            while (curr != NULL)
-            {
-                free_entity(curr->data);
-                curr = curr->next;
-            }
-            free_list(&game->entities);
-            particles_free_all(&game->particles);
-
-            game_victory = false;
+            /* Neustart: alles zurückgeben, dann von vorn laden */
+            game_cleanup(game);
             audio_play_music("overworld");
-
-            game_init(game);
+            if (!game_init(game))
+            {
+                game->running = false;
+            }
         }
         return;
     }
@@ -253,7 +237,12 @@ void game_update(Game *game, Input input)
             Entity *e = (Entity *)curr->data;
             if (e->type == ENTITY_NPC && e->x == target_x && e->y == target_y)
             {
-                dialog_interact_npc(e, &game->player);
+                bool quest_finished = dialog_interact_npc(e, &game->player);
+                if (quest_finished)
+                {
+                    game->victory = true;
+                    audio_play_music("victory");
+                }
                 talked = true;
                 break;
             }
@@ -275,6 +264,7 @@ void game_update(Game *game, Input input)
 /* WALK-BEGIN: game-cleanup */
 void game_cleanup(Game *game)
 {
+    /* Figuren: erst die Daten (jede Entity), dann die Nodes */
     Node *curr = game->entities;
     while (curr != NULL)
     {
@@ -283,10 +273,11 @@ void game_cleanup(Game *game)
     }
     free_list(&game->entities);
 
+    /* Partikel und Inventar: dasselbe Muster, je in einer eigenen Funktion */
     particles_free_all(&game->particles);
+    player_free_inventory(&game->player);
 
+    /* Karte: die Arrays der .emap-Karte (Schichten, Kollision) */
     map_cleanup(&game->map);
-
-    printf("Spiel beendet.\n");
 }
 /* WALK-END: game-cleanup */

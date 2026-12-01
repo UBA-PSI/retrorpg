@@ -107,7 +107,7 @@ typedef struct {
     Node *entities;    /**< Liste aller Entities (Daten: Entity*) */
     Node *particles;   /**< Liste aller Partikel (Daten: Particle*) */
     bool running;      /**< Spiel läuft noch? */
-    bool victory;      /**< Quest erfolgreich abgeschlossen? */
+    bool victory;      /**< Quest abgeschlossen? (setzt game_update) */
 } Game;
 /* WALK-END: game-struct */
 
@@ -141,7 +141,9 @@ void game_update(Game *game, Input input);
 /**
  * @brief Raeumt alle Spielressourcen auf
  *
- * Gibt allen dynamisch allokierten Speicher frei (Entity-Liste, etc.).
+ * Gibt alles zurück, was das Spiel mit malloc geholt hat: Entities, Partikel,
+ * Inventar und die Arrays der Karte. Wird am Programmende und vor jedem
+ * Neustart aufgerufen. Darf mehrfach aufgerufen werden.
  *
  * @param game Zeiger auf den Spielzustand
  */

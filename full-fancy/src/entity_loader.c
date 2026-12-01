@@ -13,6 +13,8 @@
 #include "entity.h"
 #include "list.h"
 #include "enemy_ai.h"
+/* eigener Header: der Compiler prüft, dass Prototyp und Funktion zusammenpassen */
+#include "entity_loader.h"
 
 /**
  * Konvertiert einen String in einen EntityType.

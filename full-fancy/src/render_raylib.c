@@ -1690,10 +1690,7 @@ void render_frame(Game *game)
     }
 
     /* 4. UI/Status */
-    /* Victory-Flag aus dialog.h */
-    extern bool game_victory;
-
-    if (game_victory)
+    if (game->victory)
     {
         /* Victory Screen - abgedunkelter Hintergrund, Konfetti kommt aus der Partikel-Liste */
         DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 120});
@@ -1744,9 +1741,9 @@ void render_frame(Game *game)
         Node *inv = game->player.inventory;
         while (inv != NULL)
         {
-            /* Item-Name aus der LinkedList holen */
-            typedef struct { char name[32]; } InvItem;
-            InvItem *item = (InvItem *)inv->data;
+            /* Item aus der Liste holen. Der Typ InventoryItem steht
+             * in dialog.h, gleich neben den Inventar-Funktionen. */
+            InventoryItem *item = (InventoryItem *)inv->data;
 
             const Rectangle *icon = icon_for_item(item->name);
             if (icon != NULL)

@@ -15,16 +15,6 @@
 /* Globaler Dialog-Zustand */
 DialogState current_dialog = {0};
 
-/* Victory-Flag */
-bool game_victory = false;
-
-/**
- * Struktur für Inventory-Items (in der LinkedList)
- */
-typedef struct {
-    char name[32];
-} InventoryItem;
-
 /*
  * =============================================================================
  * DIALOG-FUNKTIONEN
@@ -37,7 +27,6 @@ void dialog_init(void)
     current_dialog.text[0] = '\0';
     current_dialog.speaker[0] = '\0';
     current_dialog.timer = 0;
-    game_victory = false;
 }
 
 void dialog_show(const char *speaker, const char *text)
@@ -129,6 +118,20 @@ bool player_remove_item(Player *player, const char *item_name)
     return false;
 }
 
+void player_free_inventory(Player *player)
+{
+    /* Erst die Daten (jedes InventoryItem), solange die Nodes noch da sind */
+    Node *curr = player->inventory;
+    while (curr != NULL)
+    {
+        free(curr->data);
+        curr = curr->next;
+    }
+
+    /* Dann die Nodes; danach ist player->inventory NULL */
+    free_list(&player->inventory);
+}
+
 /*
  * =============================================================================
  * NPC-INTERAKTION
@@ -142,8 +145,10 @@ bool dialog_interact_npc(Entity *npc, Player *player)
     /* Dialog schon aktiv? Dann ignorieren */
     if (dialog_is_active()) return false;
 
-    /* Prüfen ob NPC ein Item verlangt */
-    if (npc->requires_item[0] != '\0')
+    bool quest_finished = false;
+
+    /* Verlangt der NPC ein Item? Nur beim ersten Mal: danach hat er es schon bekommen */
+    if (npc->requires_item[0] != '\0' && !npc->has_talked)
     {
         if (!player_has_item(player, npc->requires_item))
         {
@@ -152,7 +157,7 @@ bool dialog_interact_npc(Entity *npc, Player *player)
             snprintf(msg, sizeof(msg), "Bring mir erst: %s", npc->requires_item);
             const char *speaker = (npc->name[0] != '\0') ? npc->name : npc->sprite;
             dialog_show(speaker, msg);
-            return true;
+            return false;
         }
         else
         {
@@ -184,8 +189,7 @@ bool dialog_interact_npc(Entity *npc, Player *player)
         /* Kein next_npc und requires_item war gesetzt = Quest-Ende! */
         if (npc->requires_item[0] != '\0' && !npc->has_talked)
         {
-            game_victory = true;
-            audio_play_music("victory");
+            quest_finished = true;
         }
     }
 
@@ -194,5 +198,5 @@ bool dialog_interact_npc(Entity *npc, Player *player)
     dialog_show(speaker, full_dialog);
     npc->has_talked = true;
 
-    return true;
+    return quest_finished;
 }

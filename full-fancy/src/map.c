@@ -335,6 +335,7 @@ static bool map_load_extended(Map *map, const char *filename)
     if (map->width == 0 || map->height == 0)
     {
         fprintf(stderr, "Fehler: Extended Map ist leer oder ungültig\n");
+        map_cleanup(map);
         return false;
     }
 

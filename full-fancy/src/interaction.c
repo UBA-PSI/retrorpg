@@ -16,6 +16,8 @@
 #include "map.h"
 #include "audio.h"
 #include "particle.h"
+/* eigener Header: der Compiler prüft, dass Prototyp und Funktion zusammenpassen */
+#include "interaction.h"
 
 /**
  * Findet eine Entity an der angegebenen Position.

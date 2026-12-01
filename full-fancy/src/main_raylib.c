@@ -95,6 +95,7 @@ int main(int argc, char *argv[])
 
     render_cleanup();
     game_cleanup(&game);
+    printf("Spiel beendet.\n");
 
     return 0;
 }

@@ -39,11 +39,6 @@ typedef struct {
 extern DialogState current_dialog;
 
 /**
- * @brief Victory-Flag (Quest erfolgreich abgeschlossen)
- */
-extern bool game_victory;
-
-/**
  * @brief Initialisiert das Dialog-System
  */
 void dialog_init(void);
@@ -83,9 +78,20 @@ bool dialog_is_active(void);
  *
  * @param npc Der NPC mit dem interagiert wird
  * @param player Der Spieler
- * @return true wenn Interaktion erfolgreich war
+ * @return true, wenn dieses Gespräch die Quest abgeschlossen hat
+ *         (in allen anderen Fällen false)
  */
 bool dialog_interact_npc(Entity *npc, Player *player);
+
+/**
+ * @brief Ein Gegenstand im Inventar
+ *
+ * Das Inventar ist eine verkettete Liste (player->inventory).
+ * In jedem Node zeigt data auf ein InventoryItem.
+ */
+typedef struct {
+    char name[32];  /**< Name des Items, z.B. "Schluessel" */
+} InventoryItem;
 
 /**
  * @brief Prüft ob der Spieler ein Item im Inventory hat
@@ -112,5 +118,13 @@ void player_add_item(Player *player, const char *item_name);
  * @return true wenn das Item entfernt wurde
  */
 bool player_remove_item(Player *player, const char *item_name);
+
+/**
+ * @brief Gibt das ganze Inventar frei (alle Items und alle Nodes)
+ *
+ * Gleiches Muster wie bei den Entities: erst die Daten, dann die Nodes.
+ * Danach ist player->inventory wieder NULL (leere Liste).
+ */
+void player_free_inventory(Player *player);
 
 #endif /* DIALOG_H */
