@@ -1,0 +1,263 @@
+diff --git a/full-fancy/src/game.c b/full-fancy/src/game.c
+index 3a23b78..5ca3236 100644
+--- a/full-fancy/src/game.c
++++ b/full-fancy/src/game.c
+@@ -194,6 +194,12 @@ void game_update(Game *game, Input input)
+         game->player.attack_timer--;
+     }
+ 
++    /* Unverwundbarkeit nach einem Treffer: Timer runterzählen */
++    if (game->player.hurt_timer > 0)
++    {
++        game->player.hurt_timer--;
++    }
++
+     /* WALK-BEGIN: game-update-move */
+     int dx = 0, dy = 0;
+ 
+@@ -231,12 +237,14 @@ void game_update(Game *game, Input input)
+         }
+ 
+         camera_center_on(&game->camera, &game->player, &game->map);
+-        check_player_collision(&game->player, &game->entities, &game->particles);
++        check_player_collision(&game->player, &game->map, &game->entities, &game->particles);
+     }
+     /* WALK-END: game-update-move */
+ 
+     update_enemies(game->entities, &game->map, game->player.x, game->player.y);
+-    check_player_collision(&game->player, &game->entities, &game->particles);
++    check_player_collision(&game->player, &game->map, &game->entities, &game->particles);
++    /* Der Rückstoß kann den Spieler verschoben haben: Kamera nachführen */
++    camera_center_on(&game->camera, &game->player, &game->map);
+ 
+     if (input.action)
+     {
+diff --git a/full-fancy/src/interaction.c b/full-fancy/src/interaction.c
+index 2bc7c9a..5fdff8a 100644
+--- a/full-fancy/src/interaction.c
++++ b/full-fancy/src/interaction.c
+@@ -4,7 +4,7 @@
+  *
+  * Diese Datei implementiert die Interaktion zwischen Spieler und Entities:
+  * - Items einsammeln (Schwert gibt Kampffaehigkeit)
+- * - Gegner-Kollision (mit Schwert: Gegner besiegen, ohne: Game Over)
++ * - Gegner-Kontakt kostet ein Leben (Gegner besiegt nur der Schwerthieb)
+  * - NPCs blockieren und koennen angesprochen werden
+  * - Partikel-Effekte bei Einsammeln und Kampf
+  */
+@@ -51,6 +51,37 @@ static Entity* find_entity_at(Node *entities, int x, int y)
+     return NULL;
+ }
+ 
++/** Wie lange der Spieler nach einem Treffer unverwundbar ist (Frames; 60 sind etwa eine Sekunde) */
++#define HURT_DURATION 60
++
++/**
++ * Stößt den Spieler ein Feld entgegen seiner Blickrichtung zurück.
++ *
++ * Er wird nur verschoben, wenn das Feld weder Wand noch Baum noch Wasser ist
++ * (map_is_solid) und keine andere Entity dort steht.
++ */
++static void knock_back(Player *player, Map *map, Node *entities)
++{
++    /* Schritt entgegen der Blickrichtung */
++    int dx = 0, dy = 0;
++    switch (player->facing)
++    {
++        case DIR_UP:    dy = 1;  break;
++        case DIR_DOWN:  dy = -1; break;
++        case DIR_LEFT:  dx = 1;  break;
++        case DIR_RIGHT: dx = -1; break;
++    }
++
++    int new_x = player->x + dx;
++    int new_y = player->y + dy;
++
++    if (!map_is_solid(map, new_x, new_y) && find_entity_at(entities, new_x, new_y) == NULL)
++    {
++        player->x = new_x;
++        player->y = new_y;
++    }
++}
++
+ /**
+  * Prüft und handhabt Spieler-Entity-Kollisionen.
+  *
+@@ -64,18 +95,21 @@ static Entity* find_entity_at(Node *entities, int x, int y)
+  * - Item wird aus der Liste entfernt und freigegeben
+  *
+  * ENEMY-KOLLISION:
+- * - Mit Schwert: Gegner wird besiegt (aus Liste entfernt)
+- * - Ohne Schwert: Spieler stirbt (alive = false)
++ * - Spieler verliert einen Lebenspunkt (hp) und ist kurz unverwundbar (hurt_timer)
++ * - Spieler wird ein Feld zurückgestoßen, wenn dort frei ist
++ * - hp == 0: Spieler stirbt (alive = false)
++ * - Der Gegner bleibt in der Liste: Er wird nur im Schwerthieb entfernt (player_attack)
+  *
+  * NPC-KOLLISION:
+  * - Kommt nicht vor: NPCs blockieren den Weg (is_npc_at in game.c)
+  * - Gesprochen wird mit der Aktionstaste (dialog_interact_npc in dialog.c)
+  *
+  * @param player Pointer auf den Spieler
++ * @param map Die Map (für den Rückstoß: ist das Feld frei?)
+  * @param entities Pointer auf den Listenhead-Pointer (kann modifiziert werden!)
+  * @param particles Pointer auf den Partikel-Listenhead (für Effekte)
+  */
+-void check_player_collision(Player *player, Node **entities, Node **particles)
++void check_player_collision(Player *player, Map *map, Node **entities, Node **particles)
+ {
+     /* Entity an Spieler-Position suchen */
+     Entity *e = find_entity_at(*entities, player->x, player->y);
+@@ -127,30 +161,36 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
+         /* WALK-BEGIN: enemy-contact */
+         case ENTITY_ENEMY:
+             /*
+-             * GEGNER-Kollision
++             * GEGNER-Kontakt: kostet ein Leben, aber nicht in jedem Frame.
++             * Solange hurt_timer läuft, ist der Spieler unverwundbar.
++             * Der Gegner selbst wird nur vom Schwerthieb verletzt (player_attack).
+              */
+-            if (player->has_sword)
++            if (player->hurt_timer > 0)
+             {
+-                /* Spieler hat Schwert: Gegner besiegen */
+-                audio_play_sfx("enemy_die");
+-                particles_explosion(particles, e->x, e->y);
+-                player->kills++;  /* Kill-Counter erhöhen */
+-                delete_from_list(entities, e);
+-                free_entity(e);
++                break;
+             }
+-            else
++
++            player->hp--;
++            player->hurt_timer = HURT_DURATION;
++            audio_play_sfx("hit");
++
++            if (player->hp <= 0)
+             {
+                 /*
+-                 * Spieler hat kein Schwert: GAME OVER
++                 * Keine Lebenspunkte mehr: GAME OVER
+                  *
+                  * Wir setzen nur alive auf false.
+                  * Das Rendering und die Game-Loop prüfen diesen Wert
+                  * und zeigen den Game-Over-Bildschirm.
+                  */
+-                audio_play_sfx("hit");
+                 particles_explosion(particles, player->x, player->y);
+                 player->alive = false;
+             }
++            else
++            {
++                particles_hit(particles, player->x, player->y);
++                knock_back(player, map, *entities);
++            }
+             break;
+         /* WALK-END: enemy-contact */
+ 
+diff --git a/full-fancy/src/interaction.h b/full-fancy/src/interaction.h
+index 5e8cb8c..7ebd65d 100644
+--- a/full-fancy/src/interaction.h
++++ b/full-fancy/src/interaction.h
+@@ -10,8 +10,8 @@
+ #include "map.h"
+ #include "player.h"
+ 
+-/** Prüft, ob der Spieler auf einer Entity steht (Item einsammeln, Gegner). Kann die Liste ändern. */
+-void check_player_collision(Player *player, Node **entities, Node **particles);
++/** Prüft, ob der Spieler auf einer Entity steht (Item einsammeln, Gegner: kostet ein Leben). Kann die Liste ändern. */
++void check_player_collision(Player *player, Map *map, Node **entities, Node **particles);
+ 
+ /** Schwerthieb auf das Feld vor dem Spieler. Kann die Liste ändern. */
+ void player_attack(Player *player, Map *map, Node **entities, Node **particles);
+diff --git a/full-fancy/src/player.c b/full-fancy/src/player.c
+index dbdb0e3..aba0be5 100644
+--- a/full-fancy/src/player.c
++++ b/full-fancy/src/player.c
+@@ -27,7 +27,7 @@
+  * - An der Position (start_x, start_y)
+  * - Mit Blickrichtung nach unten (typisch für RPGs)
+  * - Ohne Schwert
+- * - Lebendig
++ * - Lebendig, mit PLAYER_MAX_HP Lebenspunkten
+  * - Mit leerem Inventory
+  */
+ void player_init(Player *player, int start_x, int start_y)
+@@ -41,6 +41,8 @@ void player_init(Player *player, int start_x, int start_y)
+     player->kills = 0;          /* Noch keine Monster besiegt */
+     player->attack_timer = 0;   /* Kein Schwerthieb im Gange */
+     player->steps = 0;          /* Noch keinen Schritt gemacht */
++    player->hp = PLAYER_MAX_HP; /* Volle Lebenspunkte */
++    player->hurt_timer = 0;     /* Gerade nicht getroffen */
+ }
+ 
+ /*
+diff --git a/full-fancy/src/player.h b/full-fancy/src/player.h
+index c38dc54..daf2271 100644
+--- a/full-fancy/src/player.h
++++ b/full-fancy/src/player.h
+@@ -7,6 +7,7 @@
+  *
+  * - Die Blickrichtung ist wichtig fuer das Rendering (Sprite-Auswahl)
+  * - has_sword und alive werden fuer Entity-Interaktionen verwendet
++ * - hp (Lebenspunkte) und hurt_timer (kurze Unverwundbarkeit) gehoeren zum Kampf
+  * - player_move() prueft automatisch Kollisionen mit der Map
+  */
+ 
+@@ -50,6 +51,9 @@ typedef enum {
+ /* Forward-Deklaration für Inventory (LinkedList) */
+ struct Node;
+ 
++/** Lebenspunkte beim Start (und nach einem Neustart) */
++#define PLAYER_MAX_HP 3
++
+ /**
+  * @brief Struktur fuer den Spieler
+  *
+@@ -67,6 +71,8 @@ typedef struct {
+     int kills;          /**< Anzahl besiegter Monster */
+     int attack_timer;   /**< > 0 während eines Schwerthiebs (zählt Frames runter) */
+     int steps;          /**< Anzahl der Schritte, die der Spieler wirklich gegangen ist */
++    int hp;             /**< Lebenspunkte; bei 0 ist alive == false (Game Over) */
++    int hurt_timer;     /**< > 0 nach einem Treffer: kurz unverwundbar, Spieler blinkt (zählt Frames runter) */
+ } Player;
+ /* WALK-END: player-struct */
+ 
+@@ -84,6 +90,7 @@ typedef struct {
+  * - Blickrichtung: DIR_DOWN (nach unten schauend)
+  * - has_sword: false (kein Schwert)
+  * - alive: true (lebendig)
++ * - hp: PLAYER_MAX_HP (volle Lebenspunkte)
+  *
+  * @param player Zeiger auf die Player-Struktur
+  * @param start_x Start-X-Position (aus Map)
+diff --git a/full-fancy/src/render_raylib.c b/full-fancy/src/render_raylib.c
+index 10dc1f0..f7c1981 100644
+--- a/full-fancy/src/render_raylib.c
++++ b/full-fancy/src/render_raylib.c
+@@ -1088,6 +1088,12 @@ static void draw_player(Player *player, int px, int py)
+         return;
+     }
+ 
++    /* Nach einem Treffer blinkt der Spieler: in jedem vierten Frame-Block wird er nicht gezeichnet */
++    if (player->hurt_timer > 0 && (player->hurt_timer / 4) % 2 == 0)
++    {
++        return;
++    }
++
+     /* Schwerthieb hinter der Figur zeichnen, wenn nach oben geschlagen wird */
+     if (player->facing == DIR_UP)
+     {
+@@ -1732,6 +1738,11 @@ void render_frame(Game *game)
+         int x_offset = 20;
+         int icon_y = WINDOW_HEIGHT - 48;
+ 
++        /* Lebenspunkte als Zahl ganz links */
++        const char *life_text = TextFormat("Leben: %d", game->player.hp);
++        draw_text(life_text, x_offset, WINDOW_HEIGHT - 42, 32, RED);
++        x_offset += (int)MeasureTextEx(game_font, life_text, 32, 3.2f).x + 20;
++
+         /* Schwert als Icon */
+         if (game->player.has_sword)
+         {

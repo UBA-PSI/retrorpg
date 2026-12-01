@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Erzeugt die Checkpoint-Tags walk-00 ... walk-04.
+# Erzeugt die Checkpoint-Tags walk-00 ... walk-05.
 #
 #   walkthrough/tags.sh [BASIS]       BASIS = Commit fuer walk-00 (Standard: HEAD)
 #
@@ -10,7 +10,7 @@
 #
 # Idempotent: erneutes Ausfuehren verschiebt die Tags (annotiert, -f). Die Commits der Seitenkette
 # bekommen feste Zeitstempel (Datum von BASIS), gleiche Eingaben ergeben gleiche Hashes.
-# Gepusht wird nichts; zum Veroeffentlichen: git push origin walk-00 walk-01 walk-02 walk-03 walk-04
+# Gepusht wird nichts; zum Veroeffentlichen: git push origin walk-00 walk-01 walk-02 walk-03 walk-04 walk-05
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -31,8 +31,9 @@ TITEL=(
   [2]="Welt: eigene Insel in walk_karte.txt, anderer Busch fuer TILE_TREE"
   [3]="Figuren: Player.steps und Schritte im HUD"
   [4]="Listen: count_enemies() und Gegner im HUD"
+  [5]="Kampf: Leben, Unverwundbarkeit, Rueckstoss"
 )
-for N in 1 2 3 4; do
+for N in 1 2 3 4 5; do
   (
     cd "$TMP/wt"
     git apply --index "walkthrough/kap$N/loesung.patch"
@@ -43,4 +44,4 @@ for N in 1 2 3 4; do
   echo "walk-0$N -> $(git rev-parse --short "walk-0$N")"
 done
 echo
-git diff --stat walk-00 walk-04 | tail -8
+git diff --stat walk-00 walk-05 | tail -12
