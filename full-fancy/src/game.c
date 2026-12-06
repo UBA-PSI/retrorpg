@@ -207,6 +207,7 @@ void game_update(Game *game, Input input)
             if (game->player.x != old_x || game->player.y != old_y)
             {
                 particles_dust(&game->particles, old_x, old_y);
+                printf("Spieler bei (%d, %d)\n", game->player.x, game->player.y);
             }
         }
 
