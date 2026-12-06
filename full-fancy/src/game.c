@@ -57,6 +57,25 @@ static bool is_npc_at(Node *entities, int x, int y)  /* static: nur in dieser Da
 }
 /* WALK-END: is-npc-at */
 
+/**
+ * Zaehlt die Gegner in der Liste: ein ganz normaler Listendurchlauf.
+ */
+int count_enemies(Node *list)
+{
+    int count = 0;
+
+    for (Node *curr = list; curr != NULL; curr = curr->next)
+    {
+        Entity *e = (Entity *)curr->data;
+        if (e->type == ENTITY_ENEMY)
+        {
+            count++;
+        }
+    }
+
+    return count;
+}
+
 /* ============================================================================
  * KAMERA-FUNKTIONEN
  * ============================================================================ */

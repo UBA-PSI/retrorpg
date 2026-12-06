@@ -161,6 +161,14 @@ void game_cleanup(Game *game);
  */
 void camera_center_on(GameCamera *cam, Player *player, Map *map);
 
+/**
+ * @brief Zaehlt die Gegner in einer Entity-Liste
+ *
+ * @param list Anfang der Liste (Daten: Entity*)
+ * @return Anzahl der Entities vom Typ ENTITY_ENEMY
+ */
+int count_enemies(Node *list);
+
 /*
  * =============================================================================
  * RENDER-INTERFACE

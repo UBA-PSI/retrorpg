@@ -1776,6 +1776,9 @@ void render_frame(Game *game)
 
         /* Schrittzaehler in der Mitte der Statusleiste */
         draw_text(TextFormat("Schritte: %d", game->player.steps), 400, WINDOW_HEIGHT - 42, 32, (Color){220, 220, 220, 255});
+
+        /* Wie viele Gegner sind noch in der Liste? */
+        draw_text(TextFormat("Gegner: %d", count_enemies(game->entities)), 720, WINDOW_HEIGHT - 42, 32, (Color){220, 220, 220, 255});
         /* WALK-END: hud */
     }
 
