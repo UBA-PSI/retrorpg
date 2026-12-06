@@ -8,6 +8,7 @@ dienen zur Inspiration: Nehmen Sie sich eine Stufe, ändern Sie sie nach Beliebe
 | `stufe1.c` | Fenster, Game Loop, eine Figur, Punkteanzeige |
 | `stufe2.c` | Titel- und Endbildschirm (`enum`, `switch`), Münze und Gegner, Leben und Unverwundbarkeit, Ton |
 | `stufe3.c` | viele Gegner als verkettete Liste (`malloc`, Löschen mit `prev`/`curr`, Aufräumen) |
+| `debug_optionen.c` | nur für `make debug`: blendet Speicherlecks fremder Bibliotheken (X11, Grafiktreiber) aus, nicht anfassen |
 
 ```bash
 make stufe1 && ./stufe1       # ebenso stufe2, stufe3

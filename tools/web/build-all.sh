@@ -8,7 +8,7 @@
 #                   das Feld "ref" (z.B. "walk-05"), wird sie aus diesem Stand gebaut, egal was --ref sagt.
 #   --out DIR       Ausgabeordner (Standard: full-fancy/web-dist)
 #   --install ZIEL  kopiert danach genau die ausgelieferten Dateien nach ZIEL, z.B.
-#                   ~/r/psi-infzone-walkthrough/content/lectures/5.5-retrorpg/walkthrough/spiel/
+#                   ~/Repositories/psi-infzone/content/lectures/5.5-retrorpg/walkthrough/spiel/
 #   --only a,b      nur diese Varianten bauen (zum Installieren besser alle bauen: varianten.json
 #                   im Ziel traegt sonst fuer die uebrigen Varianten keine Dateigroessen)
 #

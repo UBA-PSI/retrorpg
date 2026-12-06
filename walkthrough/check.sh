@@ -4,7 +4,7 @@
 #   - natives `make raylib` je Tag, ohne mehr Warnungen als walk-00
 #   - Web-Build (Variante original) je Tag, wenn emsdk da ist (Option --no-web ueberspringt)
 #   - jede zusatz.patch auf ihrem Tag: baut nativ, ohne neue Warnungen
-#   - Startgeruest (walkthrough/starter): stufe1 bis stufe3 bauen mit -Werror
+#   - Startgeruest (walkthrough/starter): stufe1 bis stufe3 und make debug bauen mit -Werror
 #   - Werkstatt (walkthrough/werkstatt/*.patch) auf walk-05: Patch wendet an, baut, ohne neue Warnungen
 #   - kap0/loesung.patch und alle Varianten-Patches lassen sich anwenden und bauen
 #   - Varianten mit Feld "ref" in varianten.json (z.B. k5-leben auf walk-05): Stand baut nativ und, wenn emsdk da ist, im Web
@@ -86,8 +86,8 @@ done
 
 echo "== Startgeruest =="
 tree walk-00 starter
-if (cd "$TMP/starter/walkthrough/starter" && make stufe1 stufe2 stufe3 EXTRA=-Werror >"$TMP/starter.log" 2>&1); then
-  ok "Startgeruest: stufe1, stufe2, stufe3 bauen ohne Warnungen (-Werror)"
+if (cd "$TMP/starter/walkthrough/starter" && make stufe1 stufe2 stufe3 debug EXTRA=-Werror >"$TMP/starter.log" 2>&1); then
+  ok "Startgeruest: stufe1, stufe2, stufe3 und make debug bauen ohne Warnungen (-Werror)"
 else fail "Startgeruest baut nicht (siehe $TMP/starter.log)"; fi
 
 echo "== Werkstatt (auf walk-05) =="

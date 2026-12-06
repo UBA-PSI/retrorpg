@@ -2,6 +2,7 @@
 #
 #   make stufe1 stufe2 stufe3    bauen (alle drei, oder nur die gewünschte)
 #   make debug                   mit Speicherprüfung (AddressSanitizer): ./stufe3_debug
+#                                (debug_optionen.c blendet Speicherlecks fremder Bibliotheken aus)
 #   make clean                   aufräumen
 #
 # Voraussetzung: raylib (Mac: brew install raylib; Linux: bash tools/install-raylib-linux.sh).
@@ -26,8 +27,8 @@ stufe1 stufe2 stufe3: %: %.c
 
 debug: stufe1_debug stufe2_debug stufe3_debug
 
-stufe1_debug stufe2_debug stufe3_debug: %_debug: %.c
-	$(CC) $(CFLAGS) -O0 -fsanitize=address -fno-omit-frame-pointer $(RAYLIB_CFLAGS) -o $@ $< $(RAYLIB_LIBS)
+stufe1_debug stufe2_debug stufe3_debug: %_debug: %.c debug_optionen.c
+	$(CC) $(CFLAGS) -O0 -fsanitize=address -fno-omit-frame-pointer $(RAYLIB_CFLAGS) -o $@ $< debug_optionen.c $(RAYLIB_LIBS)
 
 clean:
 	rm -rf stufe1 stufe2 stufe3 stufe1_debug stufe2_debug stufe3_debug *.dSYM
