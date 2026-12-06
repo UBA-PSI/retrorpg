@@ -40,6 +40,7 @@ void player_init(Player *player, int start_x, int start_y)
     player->inventory = NULL;   /* Leeres Inventory */
     player->kills = 0;          /* Noch keine Monster besiegt */
     player->attack_timer = 0;   /* Kein Schwerthieb im Gange */
+    player->steps = 0;          /* Noch keinen Schritt gemacht */
 }
 
 /*
@@ -110,6 +111,7 @@ void player_move(Player *player, Map *map, int dx, int dy)
          */
         player->x = new_x;
         player->y = new_y;
+        player->steps++;  /* nur echte Schritte zaehlen, nicht das Laufen gegen eine Wand */
     }
 
     /*

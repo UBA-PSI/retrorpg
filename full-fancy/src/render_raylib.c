@@ -1773,6 +1773,9 @@ void render_frame(Game *game)
         int kills_x = WINDOW_WIDTH - 20 - text_w;
         draw_text(kills_text, kills_x, WINDOW_HEIGHT - 42, 32, (Color){255, 120, 120, 255});
         draw_icon(&ICON_SKULL, kills_x - 48, icon_y);
+
+        /* Schrittzaehler in der Mitte der Statusleiste */
+        draw_text(TextFormat("Schritte: %d", game->player.steps), 400, WINDOW_HEIGHT - 42, 32, (Color){220, 220, 220, 255});
         /* WALK-END: hud */
     }
 

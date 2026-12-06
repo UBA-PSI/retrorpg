@@ -66,6 +66,7 @@ typedef struct {
     struct Node *inventory;  /**< Inventory als LinkedList (Item-Namen) */
     int kills;          /**< Anzahl besiegter Monster */
     int attack_timer;   /**< > 0 während eines Schwerthiebs (zählt Frames runter) */
+    int steps;          /**< Anzahl der Schritte, die der Spieler wirklich gegangen ist */
 } Player;
 /* WALK-END: player-struct */
 
