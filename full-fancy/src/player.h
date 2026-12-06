@@ -7,6 +7,7 @@
  *
  * - Die Blickrichtung ist wichtig fuer das Rendering (Sprite-Auswahl)
  * - has_sword und alive werden fuer Entity-Interaktionen verwendet
+ * - hp (Lebenspunkte) und hurt_timer (kurze Unverwundbarkeit) gehoeren zum Kampf
  * - player_move() prueft automatisch Kollisionen mit der Map
  */
 
@@ -50,6 +51,9 @@ typedef enum {
 /* Forward-Deklaration für Inventory (LinkedList) */
 struct Node;
 
+/** Lebenspunkte beim Start (und nach einem Neustart) */
+#define PLAYER_MAX_HP 3
+
 /**
  * @brief Struktur fuer den Spieler
  *
@@ -67,6 +71,8 @@ typedef struct {
     int kills;          /**< Anzahl besiegter Monster */
     int attack_timer;   /**< > 0 während eines Schwerthiebs (zählt Frames runter) */
     int steps;          /**< Anzahl der Schritte, die der Spieler wirklich gegangen ist */
+    int hp;             /**< Lebenspunkte; bei 0 ist alive == false (Game Over) */
+    int hurt_timer;     /**< > 0 nach einem Treffer: kurz unverwundbar, Spieler blinkt (zählt Frames runter) */
 } Player;
 /* WALK-END: player-struct */
 
@@ -84,6 +90,7 @@ typedef struct {
  * - Blickrichtung: DIR_DOWN (nach unten schauend)
  * - has_sword: false (kein Schwert)
  * - alive: true (lebendig)
+ * - hp: PLAYER_MAX_HP (volle Lebenspunkte)
  *
  * @param player Zeiger auf die Player-Struktur
  * @param start_x Start-X-Position (aus Map)

@@ -4,7 +4,7 @@
  *
  * Diese Datei implementiert die Interaktion zwischen Spieler und Entities:
  * - Items einsammeln (Schwert gibt Kampffaehigkeit)
- * - Gegner-Kollision (mit Schwert: Gegner besiegen, ohne: Game Over)
+ * - Gegner-Kontakt kostet ein Leben (Gegner besiegt nur der Schwerthieb)
  * - NPCs blockieren und koennen angesprochen werden
  * - Partikel-Effekte bei Einsammeln und Kampf
  */
@@ -51,6 +51,37 @@ static Entity* find_entity_at(Node *entities, int x, int y)
     return NULL;
 }
 
+/** Wie lange der Spieler nach einem Treffer unverwundbar ist (Frames; 60 sind etwa eine Sekunde) */
+#define HURT_DURATION 60
+
+/**
+ * Stößt den Spieler ein Feld entgegen seiner Blickrichtung zurück.
+ *
+ * Er wird nur verschoben, wenn das Feld weder Wand noch Baum noch Wasser ist
+ * (map_is_solid) und keine andere Entity dort steht.
+ */
+static void knock_back(Player *player, Map *map, Node *entities)
+{
+    /* Schritt entgegen der Blickrichtung */
+    int dx = 0, dy = 0;
+    switch (player->facing)
+    {
+        case DIR_UP:    dy = 1;  break;
+        case DIR_DOWN:  dy = -1; break;
+        case DIR_LEFT:  dx = 1;  break;
+        case DIR_RIGHT: dx = -1; break;
+    }
+
+    int new_x = player->x + dx;
+    int new_y = player->y + dy;
+
+    if (!map_is_solid(map, new_x, new_y) && find_entity_at(entities, new_x, new_y) == NULL)
+    {
+        player->x = new_x;
+        player->y = new_y;
+    }
+}
+
 /**
  * Prüft und handhabt Spieler-Entity-Kollisionen.
  *
@@ -64,18 +95,21 @@ static Entity* find_entity_at(Node *entities, int x, int y)
  * - Item wird aus der Liste entfernt und freigegeben
  *
  * ENEMY-KOLLISION:
- * - Mit Schwert: Gegner wird besiegt (aus Liste entfernt)
- * - Ohne Schwert: Spieler stirbt (alive = false)
+ * - Spieler verliert einen Lebenspunkt (hp) und ist kurz unverwundbar (hurt_timer)
+ * - Spieler wird ein Feld zurückgestoßen, wenn dort frei ist
+ * - hp == 0: Spieler stirbt (alive = false)
+ * - Der Gegner bleibt in der Liste: Er wird nur im Schwerthieb entfernt (player_attack)
  *
  * NPC-KOLLISION:
  * - Kommt nicht vor: NPCs blockieren den Weg (is_npc_at in game.c)
  * - Gesprochen wird mit der Aktionstaste (dialog_interact_npc in dialog.c)
  *
  * @param player Pointer auf den Spieler
+ * @param map Die Map (für den Rückstoß: ist das Feld frei?)
  * @param entities Pointer auf den Listenhead-Pointer (kann modifiziert werden!)
  * @param particles Pointer auf den Partikel-Listenhead (für Effekte)
  */
-void check_player_collision(Player *player, Node **entities, Node **particles)
+void check_player_collision(Player *player, Map *map, Node **entities, Node **particles)
 {
     /* Entity an Spieler-Position suchen */
     Entity *e = find_entity_at(*entities, player->x, player->y);
@@ -127,29 +161,35 @@ void check_player_collision(Player *player, Node **entities, Node **particles)
         /* WALK-BEGIN: enemy-contact */
         case ENTITY_ENEMY:
             /*
-             * GEGNER-Kollision
+             * GEGNER-Kontakt: kostet ein Leben, aber nicht in jedem Frame.
+             * Solange hurt_timer läuft, ist der Spieler unverwundbar.
+             * Der Gegner selbst wird nur vom Schwerthieb verletzt (player_attack).
              */
-            if (player->has_sword)
+            if (player->hurt_timer > 0)
             {
-                /* Spieler hat Schwert: Gegner besiegen */
-                audio_play_sfx("enemy_die");
-                particles_explosion(particles, e->x, e->y);
-                player->kills++;  /* Kill-Counter erhöhen */
-                delete_from_list(entities, e);
-                free_entity(e);
+                break;
             }
-            else
+
+            player->hp--;
+            player->hurt_timer = HURT_DURATION;
+            audio_play_sfx("hit");
+
+            if (player->hp <= 0)
             {
                 /*
-                 * Spieler hat kein Schwert: GAME OVER
+                 * Keine Lebenspunkte mehr: GAME OVER
                  *
                  * Wir setzen nur alive auf false.
                  * Das Rendering und die Game-Loop prüfen diesen Wert
                  * und zeigen den Game-Over-Bildschirm.
                  */
-                audio_play_sfx("hit");
                 particles_explosion(particles, player->x, player->y);
                 player->alive = false;
+            }
+            else
+            {
+                particles_hit(particles, player->x, player->y);
+                knock_back(player, map, *entities);
             }
             break;
         /* WALK-END: enemy-contact */

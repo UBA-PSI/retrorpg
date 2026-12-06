@@ -1088,6 +1088,12 @@ static void draw_player(Player *player, int px, int py)
         return;
     }
 
+    /* Nach einem Treffer blinkt der Spieler: abwechselnd vier Frames sichtbar, vier unsichtbar */
+    if (player->hurt_timer > 0 && (player->hurt_timer / 4) % 2 == 0)
+    {
+        return;
+    }
+
     /* Schwerthieb hinter der Figur zeichnen, wenn nach oben geschlagen wird */
     if (player->facing == DIR_UP)
     {
@@ -1731,6 +1737,11 @@ void render_frame(Game *game)
 
         int x_offset = 20;
         int icon_y = WINDOW_HEIGHT - 48;
+
+        /* Lebenspunkte als Zahl ganz links */
+        const char *life_text = TextFormat("Leben: %d", game->player.hp);
+        draw_text(life_text, x_offset, WINDOW_HEIGHT - 42, 32, RED);
+        x_offset += (int)MeasureTextEx(game_font, life_text, 32, 3.2f).x + 20;
 
         /* Schwert als Icon */
         if (game->player.has_sword)

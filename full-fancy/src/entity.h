@@ -24,7 +24,7 @@
  *
  * Verschiedene Arten von Entities:
  * - NPC: Dorfbewohner (stehen herum)
- * - ENEMY: Gegner (gefaehrlich ohne Schwert!)
+ * - ENEMY: Gegner (Kontakt kostet ein Leben, nur das Schwert besiegt ihn)
  * - ITEM: Gegenstaende zum Einsammeln
  *
  * Mit einem enum (Liste benannter Ganzzahlen, siehe map.h) koennen wir diese Typen unterscheiden.

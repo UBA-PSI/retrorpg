@@ -194,6 +194,12 @@ void game_update(Game *game, Input input)
         game->player.attack_timer--;
     }
 
+    /* Unverwundbarkeit nach einem Treffer: Timer runterzählen */
+    if (game->player.hurt_timer > 0)
+    {
+        game->player.hurt_timer--;
+    }
+
     /* WALK-BEGIN: game-update-move */
     int dx = 0, dy = 0;
 
@@ -231,12 +237,14 @@ void game_update(Game *game, Input input)
         }
 
         camera_center_on(&game->camera, &game->player, &game->map);
-        check_player_collision(&game->player, &game->entities, &game->particles);
+        check_player_collision(&game->player, &game->map, &game->entities, &game->particles);
     }
     /* WALK-END: game-update-move */
 
     update_enemies(game->entities, &game->map, game->player.x, game->player.y);
-    check_player_collision(&game->player, &game->entities, &game->particles);
+    check_player_collision(&game->player, &game->map, &game->entities, &game->particles);
+    /* Der Rückstoß kann den Spieler verschoben haben: Kamera nachführen */
+    camera_center_on(&game->camera, &game->player, &game->map);
 
     if (input.action)
     {

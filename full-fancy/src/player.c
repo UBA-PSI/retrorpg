@@ -27,7 +27,7 @@
  * - An der Position (start_x, start_y)
  * - Mit Blickrichtung nach unten (typisch für RPGs)
  * - Ohne Schwert
- * - Lebendig
+ * - Lebendig, mit PLAYER_MAX_HP Lebenspunkten
  * - Mit leerem Inventory
  */
 void player_init(Player *player, int start_x, int start_y)
@@ -41,6 +41,8 @@ void player_init(Player *player, int start_x, int start_y)
     player->kills = 0;          /* Noch keine Monster besiegt */
     player->attack_timer = 0;   /* Kein Schwerthieb im Gange */
     player->steps = 0;          /* Noch keinen Schritt gemacht */
+    player->hp = PLAYER_MAX_HP; /* Volle Lebenspunkte */
+    player->hurt_timer = 0;     /* Gerade nicht getroffen */
 }
 
 /*
